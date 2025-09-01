@@ -18,37 +18,37 @@
 <h2>System Architecture Overview</h2>
 <h3>High-Level Architecture</h3>
 <pre><code class="language-mermaid">graph TB
-    subgraph Client["🖥️ Client Layer"]
-        WEB["🌐 Web Browser"]
-        MOBILE["📱 Mobile App"]
-        API_CLIENT["🔗 API Clients"]
+    subgraph "Client Layer"
+        WEB[Web Browser]
+        MOBILE[Mobile App]
+        API_CLIENT[API Clients]
     end
     
-    subgraph LoadBalancer["⚖️ Load Balancer"]
-        LB["🔀 NGINX Load Balancer"]
+    subgraph "Load Balancer"
+        LB[NGINX Load Balancer]
     end
     
-    subgraph Application["🏗️ Application Layer"]
-        FRONTEND["⚛️ React Frontend"]
-        BACKEND["🚀 FastAPI Backend"]
+    subgraph "Application Layer"
+        FRONTEND[React Frontend]
+        BACKEND[FastAPI Backend]
     end
     
-    subgraph Processing["🧠 Data Processing"]
-        ML_ENGINE["🤖 ML Processing Engine"]
-        DATA_VALIDATOR["✅ Data Validation Service"]
-        FEATURE_ENG["🔧 Feature Engineering"]
+    subgraph "Data Processing"
+        ML_ENGINE[ML Processing Engine]
+        DATA_VALIDATOR[Data Validation Service]
+        FEATURE_ENG[Feature Engineering]
     end
     
-    subgraph Storage["💾 Storage Layer"]
-        POSTGRES["🐘 PostgreSQL"]
-        REDIS["⚡ Redis Cache"]
-        FILE_STORAGE["📁 File Storage"]
+    subgraph "Storage Layer"
+        POSTGRES[PostgreSQL]
+        REDIS[Redis Cache]
+        FILE_STORAGE[File Storage]
     end
     
-    subgraph External["🔌 External Services"]
-        OBD["🚗 OBD-II Systems"]
-        CAN["🔗 CAN Bus"]
-        BMS["🔋 Battery Management Systems"]
+    subgraph "External Services"
+        OBD[OBD-II Systems]
+        CAN[CAN Bus]
+        BMS[Battery Management Systems]
     end
     
     WEB --&gt; LB
@@ -70,12 +70,15 @@
     BACKEND --&gt; CAN
     BACKEND --&gt; BMS
     
-    style ML_ENGINE fill:#e1f5fe,stroke:#01579b,stroke-width:3px
-    style POSTGRES fill:#f3e5f5,stroke:#4a148c,stroke-width:3px
-    style REDIS fill:#ffebee,stroke:#b71c1c,stroke-width:3px
-    style BACKEND fill:#e8f5e8,stroke:#1b5e20,stroke-width:3px
-    style FRONTEND fill:#fff3e0,stroke:#e65100,stroke-width:3px
-    style LB fill:#f1f8e9,stroke:#33691e,stroke-width:3px
+    classDef mlEngine fill:#e1f5fe
+    classDef database fill:#f3e5f5
+    classDef cache fill:#ffebee
+    classDef backend fill:#e8f5e8
+    
+    class ML_ENGINE mlEngine
+    class POSTGRES database
+    class REDIS cache
+    class BACKEND backend
 </code></pre>
 <h3>Component Responsibilities</h3>
 <h4>Frontend Layer (React)</h4>
@@ -103,86 +106,86 @@
 </ul>
 <hr>
 <h2>Database Design and Data Modeling</h2>
-<h3>Entity Relationship Diagram</h3>
+<h3>Entity Relationship Overview</h3>
 <pre><code class="language-mermaid">erDiagram
     USERS {
-        int id PK "🔑 Primary Key"
-        string username UK "👤 Unique Username"
-        string email UK "📧 Unique Email"
-        string hashed_password "🔒 Encrypted Password"
-        string first_name "👨‍💼 First Name"
-        string last_name "👨‍💼 Last Name"
-        boolean is_active "✅ Account Status"
-        datetime created_at "📅 Creation Date"
-        datetime updated_at "🔄 Last Update"
+        int id PK
+        string username UK
+        string email UK
+        string hashed_password
+        string first_name
+        string last_name
+        boolean is_active
+        datetime created_at
+        datetime updated_at
     }
     
     VEHICLES {
-        int id PK "🔑 Primary Key"
-        int user_id FK "👤 Owner Reference"
-        string name "🚗 Vehicle Name"
-        string make "🏭 Manufacturer"
-        string model "🚙 Model Name"
-        int year "📅 Year"
-        float battery_capacity "🔋 kWh Capacity"
-        string battery_type "⚡ Battery Chemistry"
-        datetime created_at "📅 Creation Date"
-        datetime updated_at "🔄 Last Update"
-    end
+        int id PK
+        int user_id FK
+        string name
+        string make
+        string model
+        int year
+        float battery_capacity
+        string battery_type
+        datetime created_at
+        datetime updated_at
+    }
     
     BATTERY_DATA {
-        int id PK "🔑 Primary Key"
-        int vehicle_id FK "🚗 Vehicle Reference"
-        float state_of_health "💚 SOH Percentage"
-        float state_of_charge "🔋 SOC Percentage"
-        float voltage "⚡ Volts"
-        float current "🌊 Amperes"
-        float temperature "🌡️ Celsius"
-        int cycle_count "🔄 Charge Cycles"
-        float capacity_fade "📉 Degradation %"
-        float internal_resistance "⚡ Ohms"
-        datetime measurement_timestamp "⏰ Measurement Time"
-        string data_source "📊 Data Origin"
-        datetime created_at "📅 Creation Date"
+        int id PK
+        int vehicle_id FK
+        float state_of_health
+        float state_of_charge
+        float voltage
+        float current
+        float temperature
+        int cycle_count
+        float capacity_fade
+        float internal_resistance
+        datetime measurement_timestamp
+        string data_source
+        datetime created_at
     }
     
     ML_MODELS {
-        int id PK "🔑 Primary Key"
-        int user_id FK "👤 Creator Reference"
-        int vehicle_id FK "🚗 Target Vehicle"
-        string name "🤖 Model Name"
-        string model_type "🧠 Algorithm Type"
-        string description "📝 Description"
-        json parameters "⚙️ Configuration"
-        boolean is_trained "🎯 Training Status"
-        float training_score "📈 Training R²"
-        float validation_score "✅ Validation R²"
-        float test_score "🎯 Test R²"
-        string model_file_path "💾 File Location"
-        json feature_columns "📊 Input Features"
-        string target_column "🎯 Target Variable"
-        datetime created_at "📅 Creation Date"
-        datetime updated_at "🔄 Last Update"
-        datetime last_trained_at "🏋️ Last Training"
+        int id PK
+        int user_id FK
+        int vehicle_id FK
+        string name
+        string model_type
+        string description
+        json parameters
+        boolean is_trained
+        float training_score
+        float validation_score
+        float test_score
+        string model_file_path
+        json feature_columns
+        string target_column
+        datetime created_at
+        datetime updated_at
+        datetime last_trained_at
     }
     
     PREDICTIONS {
-        int id PK "🔑 Primary Key"
-        int model_id FK "🤖 Model Reference"
-        json input_data "📊 Input Features"
-        float predicted_soh "🔮 Predicted SOH"
-        json confidence_interval "📊 Uncertainty Range"
-        datetime estimated_failure_date "⚠️ Failure Date"
-        float failure_probability "🎲 Failure Risk"
-        datetime prediction_timestamp "⏰ Prediction Time"
-        string prediction_type "📋 Prediction Category"
+        int id PK
+        int model_id FK
+        json input_data
+        float predicted_soh
+        json confidence_interval
+        datetime estimated_failure_date
+        float failure_probability
+        datetime prediction_timestamp
+        string prediction_type
     }
     
-    USERS ||--o{ VEHICLES : "👤 owns 🚗"
-    USERS ||--o{ ML_MODELS : "👤 creates 🤖"
-    VEHICLES ||--o{ BATTERY_DATA : "🚗 generates 📊"
-    VEHICLES ||--o{ ML_MODELS : "🚗 trains_on 🤖"
-    ML_MODELS ||--o{ PREDICTIONS : "🤖 produces 🔮"
+    USERS ||--o{ VEHICLES : owns
+    USERS ||--o{ ML_MODELS : creates
+    VEHICLES ||--o{ BATTERY_DATA : generates
+    VEHICLES ||--o{ ML_MODELS : trains_on
+    ML_MODELS ||--o{ PREDICTIONS : produces
 </code></pre>
 <h3>Data Modeling Principles</h3>
 <h4>Normalization Strategy</h4>
@@ -208,30 +211,30 @@
 <h2>Machine Learning Engine</h2>
 <h3>ML Pipeline Architecture</h3>
 <pre><code class="language-mermaid">flowchart LR
-    subgraph Ingestion["📥 Data Ingestion Pipeline"]
-        RAW["📊 Raw Battery Data&lt;br/&gt;• CSV Files&lt;br/&gt;• Excel Files&lt;br/&gt;• API Streams"]
-        VALIDATE["✅ Data Validation&lt;br/&gt;• Schema Check&lt;br/&gt;• Range Validation&lt;br/&gt;• Type Conversion"]
-        CLEAN["🧹 Data Cleaning&lt;br/&gt;• Missing Values&lt;br/&gt;• Outlier Removal&lt;br/&gt;• Noise Reduction"]
+    subgraph "Data Ingestion"
+        RAW[Raw Battery Data]
+        VALIDATE[Data Validation]
+        CLEAN[Data Cleaning]
     end
     
-    subgraph Engineering["🔧 Feature Engineering Pipeline"]
-        EXTRACT["🎯 Feature Extraction&lt;br/&gt;• SOH, SOC, Voltage&lt;br/&gt;• Temperature, Current&lt;br/&gt;• Cycle Count"]
-        TRANSFORM["⚙️ Feature Transformation&lt;br/&gt;• Power = V × I&lt;br/&gt;• Temp² = T²&lt;br/&gt;• Log Cycles"]
-        SELECT["🎨 Feature Selection&lt;br/&gt;• Correlation Analysis&lt;br/&gt;• Importance Ranking&lt;br/&gt;• Dimensionality Reduction"]
+    subgraph "Feature Engineering"
+        EXTRACT[Feature Extraction]
+        TRANSFORM[Feature Transformation]
+        SELECT[Feature Selection]
     end
     
-    subgraph Training["🎓 Model Training Pipeline"]
-        SPLIT["🔀 Train/Test Split&lt;br/&gt;• Temporal Split&lt;br/&gt;• Stratified Sampling&lt;br/&gt;• 80/20 Ratio"]
-        TRAIN["🏋️ Model Training&lt;br/&gt;• Algorithm Selection&lt;br/&gt;• Hyperparameter Tuning&lt;br/&gt;• Cross Validation"]
-        VALIDATE_MODEL["📊 Model Validation&lt;br/&gt;• R² Score&lt;br/&gt;• RMSE, MAE&lt;br/&gt;• Confusion Matrix"]
-        PERSIST["💾 Model Persistence&lt;br/&gt;• Model Serialization&lt;br/&gt;• Version Control&lt;br/&gt;• Metadata Storage"]
+    subgraph "Model Training"
+        SPLIT[Train Test Split]
+        TRAIN[Model Training]
+        VALIDATE_MODEL[Model Validation]
+        PERSIST[Model Persistence]
     end
     
-    subgraph Prediction["🔮 Prediction Pipeline"]
-        LOAD["📂 Model Loading&lt;br/&gt;• Deserialization&lt;br/&gt;• Memory Optimization&lt;br/&gt;• Cache Management"]
-        PREDICT["🎯 Prediction Generation&lt;br/&gt;• Real-time Inference&lt;br/&gt;• Batch Processing&lt;br/&gt;• Uncertainty Quantification"]
-        POSTPROCESS["✨ Post Processing&lt;br/&gt;• Result Validation&lt;br/&gt;• Format Conversion&lt;br/&gt;• Confidence Intervals"]
-        STORE["💾 Result Storage&lt;br/&gt;• Database Insert&lt;br/&gt;• Audit Trail&lt;br/&gt;• Performance Metrics"]
+    subgraph "Prediction Engine"
+        LOAD[Model Loading]
+        PREDICT[Prediction Generation]
+        POSTPROCESS[Post Processing]
+        STORE[Result Storage]
     end
     
     RAW --&gt; VALIDATE
@@ -248,60 +251,35 @@
     PREDICT --&gt; POSTPROCESS
     POSTPROCESS --&gt; STORE
     
-    style RAW fill:#e3f2fd,stroke:#0277bd,stroke-width:3px
-    style TRAIN fill:#e8f5e8,stroke:#2e7d32,stroke-width:3px
-    style PREDICT fill:#fff3e0,stroke:#f57c00,stroke-width:3px
-    style VALIDATE fill:#f3e5f5,stroke:#7b1fa2,stroke-width:3px
-    style STORE fill:#ffebee,stroke:#c62828,stroke-width:3px
+    classDef ingestion fill:#e3f2fd
+    classDef training fill:#e8f5e8
+    classDef prediction fill:#fff3e0
+    classDef validation fill:#f3e5f5
+    
+    class RAW,VALIDATE,CLEAN ingestion
+    class TRAIN,VALIDATE_MODEL training
+    class PREDICT,POSTPROCESS prediction
+    class SPLIT,PERSIST validation
 </code></pre>
 <h3>Algorithm Selection Framework</h3>
 <h4>Model Categories and Use Cases</h4>
-<pre><code class="language-mermaid">mindmap
-  root((🧠 ML Algorithms&lt;br/&gt;Battery Health Prediction))
-    🔬 Classical Models
-      📊 Linear Regression
-        ⚡ Simple trends
-        🚀 Fast training
-        📈 Interpretable results
-        🎯 Baseline model
-      📈 Polynomial Regression
-        🌊 Non-linear patterns
-        📐 Curve fitting
-        ⚖️ Medium complexity
-        🔄 Feature expansion
-      🌳 Random Forest
-        🛡️ Robust to noise
-        🔍 Feature importance
-        🏗️ Ensemble method
-        📊 Overfitting resistance
-    🚀 Advanced Models
-      🎯 Support Vector Machine
-        🧩 Complex boundaries
-        🔧 Kernel methods
-        📏 High dimensional data
-        ⚡ Memory efficient
-      🕸️ Neural Networks MLP
-        🌊 Non-linear approximation
-        🔍 Hidden patterns
-        🎯 Universal approximators
-        🔄 Backpropagation
-    ⏰ Time Series Models
-      🧠 LSTM Networks
-        💾 Long-term dependencies
-        📊 Sequential patterns
-        🔄 Memory mechanisms
-        🎯 Gradient flow control
-      ⚡ GRU Networks
-        🚀 Efficient training
-        📐 Simplified architecture
-        🎯 Gradient optimization
-        ⚖️ Parameter efficiency
-      🔻 Perceptron
-        📊 Baseline comparison
-        🎯 Simple classification
-        📏 Linear separation
-        🚀 Fast computation
-</code></pre>
+<p><strong>Classical Models</strong>:</p>
+<ul>
+<li><strong>Linear Regression</strong>: Simple trends, fast training, interpretable results</li>
+<li><strong>Polynomial Regression</strong>: Non-linear patterns, curve fitting, medium complexity</li>
+<li><strong>Random Forest</strong>: Robust to noise, feature importance, ensemble method</li>
+</ul>
+<p><strong>Advanced Models</strong>:</p>
+<ul>
+<li><strong>Support Vector Machine</strong>: Complex boundaries, kernel methods, high dimensional data</li>
+<li><strong>Neural Networks (MLP)</strong>: Non-linear approximation, hidden patterns, universal approximators</li>
+</ul>
+<p><strong>Time Series Models</strong>:</p>
+<ul>
+<li><strong>LSTM Networks</strong>: Long-term dependencies, sequential patterns, memory mechanisms</li>
+<li><strong>GRU Networks</strong>: Efficient training, simplified architecture, gradient optimization</li>
+<li><strong>Perceptron</strong>: Baseline comparison, simple classification, linear separation</li>
+</ul>
 <h4>Feature Engineering Pipeline</h4>
 <p><strong>Primary Features</strong>:</p>
 <ul>
@@ -351,27 +329,27 @@
 <h2>API Design and Microservices</h2>
 <h3>RESTful API Architecture</h3>
 <pre><code class="language-mermaid">graph TB
-    subgraph Gateway["🚪 API Gateway Layer"]
-        GATEWAY["🌐 API Gateway&lt;br/&gt;• Request Routing&lt;br/&gt;• Load Balancing&lt;br/&gt;• SSL Termination"]
-        AUTH["🔐 Authentication Middleware&lt;br/&gt;• JWT Validation&lt;br/&gt;• Token Refresh&lt;br/&gt;• Session Management"]
-        RATE["⚡ Rate Limiting&lt;br/&gt;• Request Throttling&lt;br/&gt;• DDoS Protection&lt;br/&gt;• Fair Usage Policy"]
-        LOG["📝 Request Logging&lt;br/&gt;• Access Logs&lt;br/&gt;• Performance Metrics&lt;br/&gt;• Error Tracking"]
+    subgraph "API Gateway Layer"
+        GATEWAY[API Gateway]
+        AUTH[Authentication Middleware]
+        RATE[Rate Limiting]
+        LOG[Request Logging]
     end
     
-    subgraph CoreServices["🏗️ Core Services"]
-        AUTH_SVC["🔑 Authentication Service&lt;br/&gt;• User Login/Logout&lt;br/&gt;• Token Generation&lt;br/&gt;• Password Management"]
-        USER_SVC["👤 User Management Service&lt;br/&gt;• Profile Management&lt;br/&gt;• Role Assignment&lt;br/&gt;• User Preferences"]
-        VEHICLE_SVC["🚗 Vehicle Management Service&lt;br/&gt;• Fleet Management&lt;br/&gt;• Vehicle Registration&lt;br/&gt;• Metadata Storage"]
-        DATA_SVC["📊 Battery Data Service&lt;br/&gt;• Data Ingestion&lt;br/&gt;• Validation Pipeline&lt;br/&gt;• Historical Storage"]
-        MODEL_SVC["🤖 ML Model Service&lt;br/&gt;• Training Pipeline&lt;br/&gt;• Model Versioning&lt;br/&gt;• Inference Engine"]
-        PRED_SVC["🔮 Prediction Service&lt;br/&gt;• Real-time Predictions&lt;br/&gt;• Batch Processing&lt;br/&gt;• Result Analysis"]
+    subgraph "Core Services"
+        AUTH_SVC[Authentication Service]
+        USER_SVC[User Management Service]
+        VEHICLE_SVC[Vehicle Management Service]
+        DATA_SVC[Battery Data Service]
+        MODEL_SVC[ML Model Service]
+        PRED_SVC[Prediction Service]
     end
     
-    subgraph Supporting["🔧 Supporting Services"]
-        FILE_SVC["📁 File Upload Service&lt;br/&gt;• CSV/Excel Processing&lt;br/&gt;• Format Validation&lt;br/&gt;• Storage Management"]
-        NOTIF_SVC["🔔 Notification Service&lt;br/&gt;• Email Alerts&lt;br/&gt;• Push Notifications&lt;br/&gt;• Event Triggers"]
-        AUDIT_SVC["📋 Audit Service&lt;br/&gt;• Activity Logging&lt;br/&gt;• Compliance Tracking&lt;br/&gt;• Security Events"]
-        CACHE_SVC["⚡ Caching Service&lt;br/&gt;• Redis Management&lt;br/&gt;• Cache Invalidation&lt;br/&gt;• Performance Optimization"]
+    subgraph "Supporting Services"
+        FILE_SVC[File Upload Service]
+        NOTIF_SVC[Notification Service]
+        AUDIT_SVC[Audit Service]
+        CACHE_SVC[Caching Service]
     end
     
     GATEWAY --&gt; AUTH
@@ -390,11 +368,15 @@
     USER_SVC --&gt; AUDIT_SVC
     PRED_SVC --&gt; CACHE_SVC
     
-    style AUTH_SVC fill:#ffcdd2,stroke:#c62828,stroke-width:3px
-    style MODEL_SVC fill:#c8e6c9,stroke:#2e7d32,stroke-width:3px
-    style PRED_SVC fill:#bbdefb,stroke:#1565c0,stroke-width:3px
-    style GATEWAY fill:#f3e5f5,stroke:#7b1fa2,stroke-width:3px
-    style FILE_SVC fill:#fff3e0,stroke:#e65100,stroke-width:3px
+    classDef authService fill:#ffcdd2
+    classDef modelService fill:#c8e6c9
+    classDef predictionService fill:#bbdefb
+    classDef gateway fill:#f3e5f5
+    
+    class AUTH_SVC authService
+    class MODEL_SVC modelService
+    class PRED_SVC predictionService
+    class GATEWAY gateway
 </code></pre>
 <h3>Endpoint Design Patterns</h3>
 <h4>Resource-Oriented Design</h4>
@@ -413,79 +395,50 @@
 </ul>
 <h4>Authentication Flow</h4>
 <pre><code class="language-mermaid">sequenceDiagram
-    participant C as 🖥️ Client&lt;br/&gt;Web/Mobile App
-    participant G as 🚪 API Gateway&lt;br/&gt;NGINX Load Balancer
-    participant A as 🔐 Auth Service&lt;br/&gt;JWT Management
-    participant R as 🏗️ Resource Service&lt;br/&gt;Business Logic
-    participant D as 🐘 Database&lt;br/&gt;PostgreSQL
+    participant Client
+    participant Gateway
+    participant AuthService
+    participant ResourceService
+    participant Database
     
-    Note over C,D: 🔄 Authentication &amp; Authorization Flow
-    
-    C-&gt;&gt;+G: 1️⃣ Request with JWT Token&lt;br/&gt;Authorization: Bearer &lt;token&gt;
-    Note right of C: User sends authenticated request
-    
-    G-&gt;&gt;+A: 2️⃣ Validate Token&lt;br/&gt;Extract claims &amp; verify signature
-    Note right of G: Gateway forwards token for validation
-    
-    A-&gt;&gt;+D: 3️⃣ Verify User &amp; Permissions&lt;br/&gt;SELECT user, roles FROM users
-    Note right of A: Check user exists and is active
-    
-    D--&gt;&gt;-A: 4️⃣ User Info &amp; Roles&lt;br/&gt;{ id, username, roles, permissions }
-    Note left of D: Return user data and authorization info
-    
-    A--&gt;&gt;-G: 5️⃣ Validation Result&lt;br/&gt;✅ Valid or ❌ Invalid
-    Note left of A: Return validation status with user context
-    
-    alt Token Valid ✅
-        G-&gt;&gt;+R: 6️⃣ Authorized Request&lt;br/&gt;With user context
-        Note right of G: Forward request with user information
-        
-        R-&gt;&gt;+D: 7️⃣ Execute Business Logic&lt;br/&gt;Resource-specific operations
-        Note right of R: Perform authorized operations
-        
-        D--&gt;&gt;-R: 8️⃣ Query Results&lt;br/&gt;Filtered by user permissions
-        Note left of D: Return user-scoped data
-        
-        R--&gt;&gt;-G: 9️⃣ Response Data&lt;br/&gt;JSON formatted response
-        Note left of R: Return processed business data
-        
-        G--&gt;&gt;-C: 🔟 Final Response&lt;br/&gt;HTTP 200 + Data
-        Note left of G: Send successful response to client
-    else Token Invalid ❌
-        A--&gt;&gt;G: ❌ Unauthorized
-        G--&gt;&gt;C: 🚫 HTTP 401 Unauthorized&lt;br/&gt;{ error: "Invalid token" }
-        Note left of G: Reject request and return error
-    end
-    
-    Note over C,D: 🔒 Security: All communications over HTTPS/TLS
+    Client-&gt;&gt;Gateway: Request with JWT Token
+    Gateway-&gt;&gt;AuthService: Validate Token
+    AuthService-&gt;&gt;Database: Verify User and Permissions
+    Database--&gt;&gt;AuthService: User Information
+    AuthService--&gt;&gt;Gateway: Validation Result
+    Gateway-&gt;&gt;ResourceService: Authorized Request
+    ResourceService-&gt;&gt;Database: Execute Query
+    Database--&gt;&gt;ResourceService: Query Result
+    ResourceService--&gt;&gt;Gateway: Response Data
+    Gateway--&gt;&gt;Client: Final Response
 </code></pre>
 <hr>
 <h2>Data Processing Pipeline</h2>
 <h3>Data Ingestion Architecture</h3>
 <pre><code class="language-mermaid">flowchart LR
-    subgraph Sources["📊 Data Sources"]
-        CSV["📄 CSV Files&lt;br/&gt;• Comma separated&lt;br/&gt;• UTF-8 encoding&lt;br/&gt;• Header validation"]
-        EXCEL["📊 Excel Files&lt;br/&gt;• .xlsx format&lt;br/&gt;• Multi-sheet support&lt;br/&gt;• Formula extraction"]
-        API["🔌 External APIs&lt;br/&gt;• REST endpoints&lt;br/&gt;• WebSocket streams&lt;br/&gt;• OAuth authentication"]
-        STREAM["🌊 Real-time Streams&lt;br/&gt;• MQTT protocol&lt;br/&gt;• Apache Kafka&lt;br/&gt;• Message queuing"]
+    subgraph "Data Sources"
+        CSV[CSV Files]
+        EXCEL[Excel Files]
+        API[External APIs]
+        STREAM[Real-time Streams]
     end
     
-    subgraph Ingestion["🔄 Ingestion Layer"]
-        PARSER["🧩 File Parsers&lt;br/&gt;• pandas read_csv&lt;br/&gt;• openpyxl library&lt;br/&gt;• Error handling"]
-        VALIDATOR["✅ Schema Validators&lt;br/&gt;• Pydantic models&lt;br/&gt;• Type checking&lt;br/&gt;• Range validation"]
-        TRANSFORMER["⚙️ Data Transformers&lt;br/&gt;• Column mapping&lt;br/&gt;• Unit conversion&lt;br/&gt;• Standardization"]
+    subgraph "Ingestion Layer"
+        PARSER[File Parsers]
+        VALIDATOR[Schema Validators]
+        TRANSFORMER[Data Transformers]
     end
     
-    subgraph Processing["⚡ Processing Queue"]
-        QUEUE["📬 Message Queue&lt;br/&gt;• Redis pub/sub&lt;br/&gt;• Task priority&lt;br/&gt;• Dead letter queue"]
-        WORKER["👷 Background Workers&lt;br/&gt;• Celery workers&lt;br/&gt;• Distributed processing&lt;br/&gt;• Auto-scaling"]
-        MONITOR["👁️ Process Monitor&lt;br/&gt;• Task status&lt;br/&gt;• Progress tracking&lt;br/&gt;• Error alerting"]
+    subgraph "Processing Queue"
+        QUEUE[Message Queue]
+        WORKER[Background Workers]
+        MONITOR[Process Monitor]
     end
     
-    subgraph Storage["💾 Storage"]
-        STAGING["🏗️ Staging Tables&lt;br/&gt;• Temporary storage&lt;br/&gt;• Data validation&lt;br/&gt;• Pre-processing"]
-        PRODUCTION["🏭 Production Tables&lt;br/&gt;• Normalized schema&lt;br/&gt;• Indexed columns&lt;br/&gt;• Partitioned data"]
-        AUDIT["📋 Audit Logs&lt;br/&gt;• Change tracking&lt;br/&gt;• Data lineage&lt;br/&gt;• Compliance records"]
+    subgraph "Storage"
+        STAGING[Staging Tables]
+        PRODUCTION[Production Tables]
+        AUDIT[Audit Logs]
     end
     
     CSV --&gt; PARSER
@@ -504,11 +457,15 @@
     STAGING --&gt; PRODUCTION
     WORKER --&gt; AUDIT
     
-    style QUEUE fill:#e1f5fe,stroke:#0277bd,stroke-width:3px
-    style WORKER fill:#f3e5f5,stroke:#7b1fa2,stroke-width:3px
-    style PRODUCTION fill:#e8f5e8,stroke:#2e7d32,stroke-width:3px
-    style PARSER fill:#fff3e0,stroke:#f57c00,stroke-width:3px
-    style VALIDATOR fill:#ffebee,stroke:#c62828,stroke-width:3px
+    classDef queue fill:#e1f5fe
+    classDef worker fill:#f3e5f5
+    classDef production fill:#e8f5e8
+    classDef parser fill:#fff3e0
+    
+    class QUEUE queue
+    class WORKER worker
+    class PRODUCTION production
+    class PARSER parser
 </code></pre>
 <h3>Data Quality Framework</h3>
 <h4>Validation Rules</h4>
@@ -536,37 +493,37 @@
 <h2>Frontend Architecture</h2>
 <h3>Component Architecture</h3>
 <pre><code class="language-mermaid">graph TB
-    subgraph Shell["🏠 App Shell Architecture"]
-        APP["⚛️ App Component&lt;br/&gt;• Root component&lt;br/&gt;• Provider setup&lt;br/&gt;• Global error boundary"]
-        ROUTER["🛣️ React Router&lt;br/&gt;• Route definitions&lt;br/&gt;• Navigation guards&lt;br/&gt;• Dynamic imports"]
-        LAYOUT["🖼️ Layout Component&lt;br/&gt;• Sidebar navigation&lt;br/&gt;• Header/Footer&lt;br/&gt;• Responsive design"]
+    subgraph "App Shell"
+        APP[App Component]
+        ROUTER[React Router]
+        LAYOUT[Layout Component]
     end
     
-    subgraph Authentication["🔐 Authentication Layer"]
-        AUTH_CONTEXT["🎭 Auth Context&lt;br/&gt;• User state management&lt;br/&gt;• Token handling&lt;br/&gt;• Login/Logout logic"]
-        PROTECTED["🛡️ Protected Routes&lt;br/&gt;• Route guards&lt;br/&gt;• Permission checks&lt;br/&gt;• Redirect logic"]
-        LOGIN["🔑 Login Component&lt;br/&gt;• Form validation&lt;br/&gt;• JWT storage&lt;br/&gt;• Error handling"]
+    subgraph "Authentication"
+        AUTH_CONTEXT[Auth Context]
+        PROTECTED[Protected Routes]
+        LOGIN[Login Component]
     end
     
-    subgraph Pages["📄 Core Pages"]
-        DASHBOARD["📊 Dashboard&lt;br/&gt;• KPI overview&lt;br/&gt;• Chart widgets&lt;br/&gt;• Real-time data"]
-        VEHICLES["🚗 Vehicle Management&lt;br/&gt;• CRUD operations&lt;br/&gt;• Fleet overview&lt;br/&gt;• Detail views"]
-        DATA_UPLOAD["📤 Data Upload&lt;br/&gt;• File processing&lt;br/&gt;• Progress tracking&lt;br/&gt;• Validation feedback"]
-        MODELS["🤖 ML Models&lt;br/&gt;• Training interface&lt;br/&gt;• Performance metrics&lt;br/&gt;• Model comparison"]
-        PREDICTIONS["🔮 Predictions&lt;br/&gt;• Forecast visualization&lt;br/&gt;• Threshold analysis&lt;br/&gt;• Export capabilities"]
+    subgraph "Core Pages"
+        DASHBOARD[Dashboard]
+        VEHICLES[Vehicle Management]
+        DATA_UPLOAD[Data Upload]
+        MODELS[ML Models]
+        PREDICTIONS[Predictions]
     end
     
-    subgraph Components["🧩 Shared Components"]
-        CHARTS["📈 Chart Components&lt;br/&gt;• Recharts integration&lt;br/&gt;• Interactive plotting&lt;br/&gt;• Data visualization"]
-        TABLES["📋 Data Tables&lt;br/&gt;• Ant Design tables&lt;br/&gt;• Sorting/Filtering&lt;br/&gt;• Pagination"]
-        FORMS["📝 Form Components&lt;br/&gt;• Validation logic&lt;br/&gt;• Field components&lt;br/&gt;• Error handling"]
-        MODALS["🪟 Modal Components&lt;br/&gt;• Overlay management&lt;br/&gt;• Form dialogs&lt;br/&gt;• Confirmation alerts"]
+    subgraph "Shared Components"
+        CHARTS[Chart Components]
+        TABLES[Data Tables]
+        FORMS[Form Components]
+        MODALS[Modal Components]
     end
     
-    subgraph Services["🔧 Services Layer"]
-        API_SERVICE["🌐 API Service&lt;br/&gt;• Axios configuration&lt;br/&gt;• Request interceptors&lt;br/&gt;• Error handling"]
-        ERROR_HANDLER["⚠️ Error Handler&lt;br/&gt;• Global error boundary&lt;br/&gt;• User notifications&lt;br/&gt;• Logging service"]
-        UTILS["🛠️ Utility Functions&lt;br/&gt;• Date formatting&lt;br/&gt;• Data transformation&lt;br/&gt;• Helper methods"]
+    subgraph "Services"
+        API_SERVICE[API Service]
+        ERROR_HANDLER[Error Handler]
+        UTILS[Utility Functions]
     end
     
     APP --&gt; ROUTER
@@ -590,11 +547,15 @@
     TABLES --&gt; ERROR_HANDLER
     FORMS --&gt; UTILS
     
-    style AUTH_CONTEXT fill:#ffcdd2,stroke:#c62828,stroke-width:3px
-    style API_SERVICE fill:#c8e6c9,stroke:#2e7d32,stroke-width:3px
-    style CHARTS fill:#bbdefb,stroke:#1565c0,stroke-width:3px
-    style DASHBOARD fill:#f3e5f5,stroke:#7b1fa2,stroke-width:3px
-    style FORMS fill:#fff3e0,stroke:#f57c00,stroke-width:3px
+    classDef authContext fill:#ffcdd2
+    classDef apiService fill:#c8e6c9
+    classDef charts fill:#bbdefb
+    classDef forms fill:#fff3e0
+    
+    class AUTH_CONTEXT authContext
+    class API_SERVICE apiService
+    class CHARTS charts
+    class FORMS forms
 </code></pre>
 <h3>State Management Strategy</h3>
 <h4>Context API Usage</h4>
@@ -620,32 +581,32 @@
 <h2>Security and Authentication</h2>
 <h3>Security Architecture</h3>
 <pre><code class="language-mermaid">graph TB
-    subgraph Threats["🚨 External Threat Vectors"]
-        DDOS["💥 DDoS Attacks&lt;br/&gt;• Volumetric attacks&lt;br/&gt;• Protocol attacks&lt;br/&gt;• Application layer"]
-        INJECTION["💉 SQL Injection&lt;br/&gt;• Union-based&lt;br/&gt;• Boolean-based&lt;br/&gt;• Time-based blind"]
-        XSS["🕷️ Cross-Site Scripting&lt;br/&gt;• Stored XSS&lt;br/&gt;• Reflected XSS&lt;br/&gt;• DOM-based XSS"]
-        CSRF["🔄 Cross-Site Request Forgery&lt;br/&gt;• State-changing requests&lt;br/&gt;• Token bypass&lt;br/&gt;• Same-origin bypass"]
+    subgraph "External Threats"
+        DDOS[DDoS Attacks]
+        INJECTION[SQL Injection]
+        XSS[Cross-Site Scripting]
+        CSRF[Cross-Site Request Forgery]
     end
     
-    subgraph Defense["🛡️ Security Defense Layers"]
-        WAF["🔥 Web Application Firewall&lt;br/&gt;• OWASP rule sets&lt;br/&gt;• Custom signatures&lt;br/&gt;• Geo-blocking"]
-        RATE_LIMIT["⏱️ Rate Limiting&lt;br/&gt;• Sliding window&lt;br/&gt;• Token bucket&lt;br/&gt;• Per-user limits"]
-        INPUT_VAL["✅ Input Validation&lt;br/&gt;• Pydantic schemas&lt;br/&gt;• Sanitization&lt;br/&gt;• Type checking"]
-        OUTPUT_ENC["🔐 Output Encoding&lt;br/&gt;• HTML encoding&lt;br/&gt;• URL encoding&lt;br/&gt;• JSON escaping"]
+    subgraph "Security Layers"
+        WAF[Web Application Firewall]
+        RATE_LIMIT[Rate Limiting]
+        INPUT_VAL[Input Validation]
+        OUTPUT_ENC[Output Encoding]
     end
     
-    subgraph Authentication["🔑 Authentication &amp; Authorization"]
-        JWT["🎟️ JWT Tokens&lt;br/&gt;• HS256 algorithm&lt;br/&gt;• Expiration handling&lt;br/&gt;• Refresh mechanism"]
-        BCRYPT["🔒 Password Hashing&lt;br/&gt;• bcrypt algorithm&lt;br/&gt;• Salt generation&lt;br/&gt;• Cost factor 12"]
-        MFA["🔐 Multi-Factor Auth&lt;br/&gt;• TOTP support&lt;br/&gt;• SMS backup&lt;br/&gt;• Recovery codes"]
-        RBAC["👥 Role-Based Access&lt;br/&gt;• Hierarchical roles&lt;br/&gt;• Resource permissions&lt;br/&gt;• Policy engine"]
+    subgraph "Authentication"
+        JWT[JWT Tokens]
+        BCRYPT[Password Hashing]
+        MFA[Multi-Factor Auth]
+        RBAC[Role-Based Access]
     end
     
-    subgraph Protection["🛡️ Data Protection"]
-        ENCRYPT_TRANSIT["🔒 TLS Encryption&lt;br/&gt;• TLS 1.3 protocol&lt;br/&gt;• Perfect forward secrecy&lt;br/&gt;• HSTS headers"]
-        ENCRYPT_REST["💾 Database Encryption&lt;br/&gt;• AES-256 encryption&lt;br/&gt;• Field-level encryption&lt;br/&gt;• Key rotation"]
-        KEY_MGMT["🗝️ Key Management&lt;br/&gt;• HSM integration&lt;br/&gt;• Key derivation&lt;br/&gt;• Secure storage"]
-        AUDIT_LOG["📝 Audit Logging&lt;br/&gt;• Immutable logs&lt;br/&gt;• Digital signatures&lt;br/&gt;• SIEM integration"]
+    subgraph "Data Protection"
+        ENCRYPT_TRANSIT[TLS Encryption]
+        ENCRYPT_REST[Database Encryption]
+        KEY_MGMT[Key Management]
+        AUDIT_LOG[Audit Logging]
     end
     
     DDOS --&gt; WAF
@@ -663,11 +624,15 @@
     MFA --&gt; KEY_MGMT
     RBAC --&gt; AUDIT_LOG
     
-    style WAF fill:#ffcdd2,stroke:#c62828,stroke-width:4px
-    style JWT fill:#c8e6c9,stroke:#2e7d32,stroke-width:4px
-    style ENCRYPT_TRANSIT fill:#bbdefb,stroke:#1565c0,stroke-width:4px
-    style INPUT_VAL fill:#f3e5f5,stroke:#7b1fa2,stroke-width:3px
-    style AUDIT_LOG fill:#fff3e0,stroke:#f57c00,stroke-width:3px
+    classDef waf fill:#ffcdd2
+    classDef jwt fill:#c8e6c9
+    classDef encrypt fill:#bbdefb
+    classDef validation fill:#f3e5f5
+    
+    class WAF waf
+    class JWT jwt
+    class ENCRYPT_TRANSIT encrypt
+    class INPUT_VAL validation
 </code></pre>
 <h3>Authentication Flow</h3>
 <h4>JWT Token Lifecycle</h4>
@@ -702,30 +667,30 @@
 <h2>Deployment and DevOps</h2>
 <h3>Containerization Strategy</h3>
 <pre><code class="language-mermaid">graph TB
-    subgraph Development["🛠️ Development Environment"]
-        DEV_FE["⚛️ Frontend Container&lt;br/&gt;• Hot reload enabled&lt;br/&gt;• Source maps&lt;br/&gt;• Dev server on :3000"]
-        DEV_BE["🚀 Backend Container&lt;br/&gt;• Auto-restart on changes&lt;br/&gt;• Debug mode enabled&lt;br/&gt;• API server on :8000"]
-        DEV_DB["🐘 Database Container&lt;br/&gt;• PostgreSQL 15&lt;br/&gt;• Development data&lt;br/&gt;• Exposed port :5432"]
+    subgraph "Development"
+        DEV_FE[Frontend Container]
+        DEV_BE[Backend Container]
+        DEV_DB[Database Container]
     end
     
-    subgraph Testing["🧪 Testing Pipeline"]
-        TEST_FE["🎯 Frontend Tests&lt;br/&gt;• Jest unit tests&lt;br/&gt;• React Testing Library&lt;br/&gt;• Cypress E2E tests"]
-        TEST_BE["✅ Backend Tests&lt;br/&gt;• PyTest framework&lt;br/&gt;• Coverage reporting&lt;br/&gt;• Integration tests"]
-        TEST_INT["🔗 Integration Tests&lt;br/&gt;• API contract testing&lt;br/&gt;• Database migrations&lt;br/&gt;• End-to-end workflows"]
+    subgraph "Testing"
+        TEST_FE[Frontend Tests]
+        TEST_BE[Backend Tests]
+        TEST_INT[Integration Tests]
     end
     
-    subgraph Production["🏭 Production Environment"]
-        PROD_LB["⚖️ Load Balancer&lt;br/&gt;• NGINX proxy&lt;br/&gt;• SSL termination&lt;br/&gt;• Health checks"]
-        PROD_FE["🌐 Frontend Instances&lt;br/&gt;• Static file serving&lt;br/&gt;• CDN integration&lt;br/&gt;• Gzip compression"]
-        PROD_BE["⚡ Backend Instances&lt;br/&gt;• Gunicorn WSGI&lt;br/&gt;• Auto-scaling&lt;br/&gt;• Process monitoring"]
-        PROD_DB["🗄️ Database Cluster&lt;br/&gt;• Master-slave replication&lt;br/&gt;• Automated backups&lt;br/&gt;• Connection pooling"]
-        PROD_CACHE["🚀 Redis Cluster&lt;br/&gt;• Session storage&lt;br/&gt;• Query caching&lt;br/&gt;• Pub/sub messaging"]
+    subgraph "Production"
+        PROD_LB[Load Balancer]
+        PROD_FE[Frontend Instances]
+        PROD_BE[Backend Instances]
+        PROD_DB[Database Cluster]
+        PROD_CACHE[Redis Cluster]
     end
     
-    subgraph Monitoring["📊 Monitoring &amp; Observability"]
-        METRICS["📈 Metrics Collection&lt;br/&gt;• Prometheus scraping&lt;br/&gt;• Custom metrics&lt;br/&gt;• Business KPIs"]
-        LOGS["📝 Log Aggregation&lt;br/&gt;• Centralized logging&lt;br/&gt;• Log rotation&lt;br/&gt;• Search capabilities"]
-        ALERTS["🚨 Alert Manager&lt;br/&gt;• PagerDuty integration&lt;br/&gt;• Escalation policies&lt;br/&gt;• Incident response"]
+    subgraph "Monitoring"
+        METRICS[Metrics Collection]
+        LOGS[Log Aggregation]
+        ALERTS[Alert Manager]
     end
     
     DEV_FE --&gt; TEST_FE
@@ -745,11 +710,15 @@
     PROD_BE --&gt; LOGS
     PROD_DB --&gt; ALERTS
     
-    style DEV_FE fill:#e3f2fd,stroke:#0277bd,stroke-width:3px
-    style PROD_FE fill:#e8f5e8,stroke:#2e7d32,stroke-width:3px
-    style METRICS fill:#fff3e0,stroke:#f57c00,stroke-width:3px
-    style PROD_LB fill:#f3e5f5,stroke:#7b1fa2,stroke-width:3px
-    style TEST_FE fill:#ffebee,stroke:#c62828,stroke-width:3px
+    classDef development fill:#e3f2fd
+    classDef production fill:#e8f5e8
+    classDef monitoring fill:#fff3e0
+    classDef testing fill:#ffebee
+    
+    class DEV_FE,DEV_BE,DEV_DB development
+    class PROD_FE,PROD_BE,PROD_DB production
+    class METRICS,LOGS,ALERTS monitoring
+    class TEST_FE,TEST_BE,TEST_INT testing
 </code></pre>
 <h3>CI/CD Pipeline</h3>
 <h4>Build Process</h4>
@@ -785,31 +754,31 @@
 <li><strong>Read Replicas</strong>: Distributed read operations</li>
 </ul>
 <h4>Caching Layers</h4>
-<pre><code class="language-mermaid">flowchart LR
-    CLIENT["🖥️ Client Request&lt;br/&gt;• User interaction&lt;br/&gt;• API call&lt;br/&gt;• Resource request"]
-    
-    CDN["🌐 CDN Cache&lt;br/&gt;• Global edge locations&lt;br/&gt;• Static asset caching&lt;br/&gt;• Geographic distribution&lt;br/&gt;• 99.9% cache hit ratio"]
-    
-    APP["⚡ Application Cache&lt;br/&gt;• Redis in-memory storage&lt;br/&gt;• Query result caching&lt;br/&gt;• Session management&lt;br/&gt;• TTL-based expiration"]
-    
-    DB_CACHE["💾 Database Cache&lt;br/&gt;• PostgreSQL buffer pool&lt;br/&gt;• Query plan caching&lt;br/&gt;• Connection pooling&lt;br/&gt;• Prepared statements"]
-    
-    DATABASE["🐘 Production Database&lt;br/&gt;• Master-slave replication&lt;br/&gt;• Read replicas&lt;br/&gt;• Automated partitioning&lt;br/&gt;• Index optimization"]
+<pre><code class="language-mermaid">graph LR
+    CLIENT[Client Request]
+    CDN[CDN Cache]
+    APP[Application Cache]
+    DB_CACHE[Database Cache]
+    DATABASE[Database]
     
     CLIENT --&gt; CDN
     CDN --&gt; APP
     APP --&gt; DB_CACHE
     DB_CACHE --&gt; DATABASE
     
-    CDN -.-&gt;|"⚡ Cache Hit&lt;br/&gt;~10ms response"| CLIENT
-    APP -.-&gt;|"🚀 Memory Hit&lt;br/&gt;~50ms response"| CLIENT
-    DB_CACHE -.-&gt;|"💽 Buffer Hit&lt;br/&gt;~100ms response"| APP
+    CDN -.-&gt;|Cache Hit| CLIENT
+    APP -.-&gt;|Memory Hit| CLIENT
+    DB_CACHE -.-&gt;|Buffer Hit| APP
     
-    style CDN fill:#e3f2fd,stroke:#0277bd,stroke-width:4px
-    style APP fill:#f1f8e9,stroke:#388e3c,stroke-width:4px
-    style DB_CACHE fill:#fff3e0,stroke:#f57c00,stroke-width:4px
-    style DATABASE fill:#ffebee,stroke:#d32f2f,stroke-width:3px
-    style CLIENT fill:#f3e5f5,stroke:#7b1fa2,stroke-width:3px
+    classDef cdn fill:#e3f2fd
+    classDef app fill:#f1f8e9
+    classDef dbCache fill:#fff3e0
+    classDef database fill:#ffebee
+    
+    class CDN cdn
+    class APP app
+    class DB_CACHE dbCache
+    class DATABASE database
 </code></pre>
 <h3>Application Performance</h3>
 <h4>Backend Optimization</h4>
@@ -837,29 +806,29 @@
 <h2>Monitoring and Observability</h2>
 <h3>Monitoring Stack</h3>
 <pre><code class="language-mermaid">graph TB
-    subgraph Collection["📊 Data Collection Layer"]
-        APP_METRICS["📱 Application Metrics&lt;br/&gt;• Response times&lt;br/&gt;• Error rates&lt;br/&gt;• Request throughput&lt;br/&gt;• Custom business metrics"]
-        SYS_METRICS["💻 System Metrics&lt;br/&gt;• CPU utilization&lt;br/&gt;• Memory consumption&lt;br/&gt;• Disk I/O operations&lt;br/&gt;• Network bandwidth"]
-        LOG_DATA["📝 Log Data&lt;br/&gt;• Application logs&lt;br/&gt;• Access logs&lt;br/&gt;• Error logs&lt;br/&gt;• Security events"]
-        TRACE_DATA["🔍 Trace Data&lt;br/&gt;• Distributed tracing&lt;br/&gt;• Request correlation&lt;br/&gt;• Performance profiling&lt;br/&gt;• Dependency mapping"]
+    subgraph "Data Collection"
+        APP_METRICS[Application Metrics]
+        SYS_METRICS[System Metrics]
+        LOG_DATA[Log Data]
+        TRACE_DATA[Trace Data]
     end
     
-    subgraph Processing["⚙️ Data Processing Layer"]
-        AGGREGATOR["📊 Data Aggregator&lt;br/&gt;• Metric aggregation&lt;br/&gt;• Time-series processing&lt;br/&gt;• Statistical calculations&lt;br/&gt;• Anomaly detection"]
-        PROCESSOR["🔄 Stream Processor&lt;br/&gt;• Real-time processing&lt;br/&gt;• Event correlation&lt;br/&gt;• Pattern recognition&lt;br/&gt;• Alert triggering"]
-        ENRICHER["✨ Data Enricher&lt;br/&gt;• Context addition&lt;br/&gt;• Metadata tagging&lt;br/&gt;• Geographic mapping&lt;br/&gt;• User correlation"]
+    subgraph "Processing"
+        AGGREGATOR[Data Aggregator]
+        PROCESSOR[Stream Processor]
+        ENRICHER[Data Enricher]
     end
     
-    subgraph Storage["💾 Storage Layer"]
-        TSDB["⏰ Time Series DB&lt;br/&gt;• InfluxDB/Prometheus&lt;br/&gt;• High-frequency data&lt;br/&gt;• Retention policies&lt;br/&gt;• Compression algorithms"]
-        LOG_STORE["📚 Log Storage&lt;br/&gt;• Elasticsearch cluster&lt;br/&gt;• Full-text search&lt;br/&gt;• Log rotation&lt;br/&gt;• Index optimization"]
-        TRACE_STORE["🗂️ Trace Storage&lt;br/&gt;• Jaeger backend&lt;br/&gt;• Span storage&lt;br/&gt;• Service maps&lt;br/&gt;• Performance analytics"]
+    subgraph "Storage"
+        TSDB[Time Series DB]
+        LOG_STORE[Log Storage]
+        TRACE_STORE[Trace Storage]
     end
     
-    subgraph Visualization["📊 Visualization Layer"]
-        DASHBOARD["📈 Monitoring Dashboard&lt;br/&gt;• Grafana interface&lt;br/&gt;• Real-time charts&lt;br/&gt;• Custom widgets&lt;br/&gt;• Drill-down capabilities"]
-        ALERTS["🚨 Alert System&lt;br/&gt;• PagerDuty integration&lt;br/&gt;• Escalation chains&lt;br/&gt;• Alert correlation&lt;br/&gt;• Silence management"]
-        REPORTS["📋 Automated Reports&lt;br/&gt;• Scheduled generation&lt;br/&gt;• Performance summaries&lt;br/&gt;• SLA compliance&lt;br/&gt;• Trend analysis"]
+    subgraph "Visualization"
+        DASHBOARD[Monitoring Dashboard]
+        ALERTS[Alert System]
+        REPORTS[Automated Reports]
     end
     
     APP_METRICS --&gt; AGGREGATOR
@@ -875,11 +844,15 @@
     LOG_STORE --&gt; ALERTS
     TRACE_STORE --&gt; REPORTS
     
-    style TSDB fill:#e3f2fd,stroke:#1976d2,stroke-width:4px
-    style DASHBOARD fill:#e8f5e8,stroke:#388e3c,stroke-width:4px
-    style ALERTS fill:#ffcdd2,stroke:#d32f2f,stroke-width:4px
-    style AGGREGATOR fill:#f3e5f5,stroke:#7b1fa2,stroke-width:3px
-    style LOG_STORE fill:#fff3e0,stroke:#f57c00,stroke-width:3px
+    classDef tsdb fill:#e3f2fd
+    classDef dashboard fill:#e8f5e8
+    classDef alerts fill:#ffcdd2
+    classDef processing fill:#f3e5f5
+    
+    class TSDB tsdb
+    class DASHBOARD dashboard
+    class ALERTS alerts
+    class AGGREGATOR,PROCESSOR,ENRICHER processing
 </code></pre>
 <h3>Key Performance Indicators</h3>
 <h4>System Metrics</h4>
@@ -949,6 +922,24 @@ Monitoring | Prometheus, Grafana | System observability
 <li><strong>Data Throughput</strong>: 1GB+ data processing per minute</li>
 <li><strong>Prediction Latency</strong>: &lt; 50ms for individual predictions</li>
 </ul>
+<hr>
+<h2>Troubleshooting GitHub Mermaid Issues</h2>
+<h3>Common Problems and Solutions</h3>
+<h4>Problem: Diagrams not rendering in GitHub</h4>
+<p><strong>Cause</strong>: GitHub has limited Mermaid support and certain syntax elements cause parsing failures.</p>
+<p><strong>Solutions</strong>:</p>
+<ol>
+<li><strong>Use basic syntax</strong>: Avoid complex styling and emojis</li>
+<li><strong>Test locally</strong>: Use Mermaid Live Editor before committing</li>
+<li><strong>Alternative formats</strong>: Consider using PNG images for complex diagrams</li>
+<li><strong>Simplified versions</strong>: Create GitHub-compatible simplified versions</li>
+</ol>
+<h4>Problem: Styling not applied</h4>
+<p><strong>Cause</strong>: GitHub strips custom CSS and advanced styling.</p>
+<p><strong>Solution</strong>: Use basic <code>classDef</code> declarations instead of inline styles.</p>
+<h4>Problem: Large diagrams not displaying</h4>
+<p><strong>Cause</strong>: GitHub has size limits for Mermaid rendering.</p>
+<p><strong>Solution</strong>: Break complex diagrams into smaller, focused diagrams.</p>
 <p>This technical wiki provides comprehensive documentation of the EV Battery Health Predictor system architecture, enabling development teams, system administrators, and technical stakeholders to understand, maintain, and extend the platform effectively.</p></body></html><!--EndFragment-->
 </body>
 </html># EV Battery Health Predictor - Technical Wiki
@@ -974,37 +965,37 @@ Monitoring | Prometheus, Grafana | System observability
 
 ```mermaid
 graph TB
-    subgraph Client["🖥️ Client Layer"]
-        WEB["🌐 Web Browser"]
-        MOBILE["📱 Mobile App"]
-        API_CLIENT["🔗 API Clients"]
+    subgraph "Client Layer"
+        WEB[Web Browser]
+        MOBILE[Mobile App]
+        API_CLIENT[API Clients]
     end
     
-    subgraph LoadBalancer["⚖️ Load Balancer"]
-        LB["🔀 NGINX Load Balancer"]
+    subgraph "Load Balancer"
+        LB[NGINX Load Balancer]
     end
     
-    subgraph Application["🏗️ Application Layer"]
-        FRONTEND["⚛️ React Frontend"]
-        BACKEND["🚀 FastAPI Backend"]
+    subgraph "Application Layer"
+        FRONTEND[React Frontend]
+        BACKEND[FastAPI Backend]
     end
     
-    subgraph Processing["🧠 Data Processing"]
-        ML_ENGINE["🤖 ML Processing Engine"]
-        DATA_VALIDATOR["✅ Data Validation Service"]
-        FEATURE_ENG["🔧 Feature Engineering"]
+    subgraph "Data Processing"
+        ML_ENGINE[ML Processing Engine]
+        DATA_VALIDATOR[Data Validation Service]
+        FEATURE_ENG[Feature Engineering]
     end
     
-    subgraph Storage["💾 Storage Layer"]
-        POSTGRES["🐘 PostgreSQL"]
-        REDIS["⚡ Redis Cache"]
-        FILE_STORAGE["📁 File Storage"]
+    subgraph "Storage Layer"
+        POSTGRES[PostgreSQL]
+        REDIS[Redis Cache]
+        FILE_STORAGE[File Storage]
     end
     
-    subgraph External["🔌 External Services"]
-        OBD["🚗 OBD-II Systems"]
-        CAN["🔗 CAN Bus"]
-        BMS["🔋 Battery Management Systems"]
+    subgraph "External Services"
+        OBD[OBD-II Systems]
+        CAN[CAN Bus]
+        BMS[Battery Management Systems]
     end
     
     WEB --> LB
@@ -1026,12 +1017,15 @@ graph TB
     BACKEND --> CAN
     BACKEND --> BMS
     
-    style ML_ENGINE fill:#e1f5fe,stroke:#01579b,stroke-width:3px
-    style POSTGRES fill:#f3e5f5,stroke:#4a148c,stroke-width:3px
-    style REDIS fill:#ffebee,stroke:#b71c1c,stroke-width:3px
-    style BACKEND fill:#e8f5e8,stroke:#1b5e20,stroke-width:3px
-    style FRONTEND fill:#fff3e0,stroke:#e65100,stroke-width:3px
-    style LB fill:#f1f8e9,stroke:#33691e,stroke-width:3px
+    classDef mlEngine fill:#e1f5fe
+    classDef database fill:#f3e5f5
+    classDef cache fill:#ffebee
+    classDef backend fill:#e8f5e8
+    
+    class ML_ENGINE mlEngine
+    class POSTGRES database
+    class REDIS cache
+    class BACKEND backend
 ```
 
 ### Component Responsibilities
@@ -1060,88 +1054,88 @@ graph TB
 
 ## Database Design and Data Modeling
 
-### Entity Relationship Diagram
+### Entity Relationship Overview
 
 ```mermaid
 erDiagram
     USERS {
-        int id PK "🔑 Primary Key"
-        string username UK "👤 Unique Username"
-        string email UK "📧 Unique Email"
-        string hashed_password "🔒 Encrypted Password"
-        string first_name "👨‍💼 First Name"
-        string last_name "👨‍💼 Last Name"
-        boolean is_active "✅ Account Status"
-        datetime created_at "📅 Creation Date"
-        datetime updated_at "🔄 Last Update"
+        int id PK
+        string username UK
+        string email UK
+        string hashed_password
+        string first_name
+        string last_name
+        boolean is_active
+        datetime created_at
+        datetime updated_at
     }
     
     VEHICLES {
-        int id PK "🔑 Primary Key"
-        int user_id FK "👤 Owner Reference"
-        string name "🚗 Vehicle Name"
-        string make "🏭 Manufacturer"
-        string model "🚙 Model Name"
-        int year "📅 Year"
-        float battery_capacity "🔋 kWh Capacity"
-        string battery_type "⚡ Battery Chemistry"
-        datetime created_at "📅 Creation Date"
-        datetime updated_at "🔄 Last Update"
-    end
+        int id PK
+        int user_id FK
+        string name
+        string make
+        string model
+        int year
+        float battery_capacity
+        string battery_type
+        datetime created_at
+        datetime updated_at
+    }
     
     BATTERY_DATA {
-        int id PK "🔑 Primary Key"
-        int vehicle_id FK "🚗 Vehicle Reference"
-        float state_of_health "💚 SOH Percentage"
-        float state_of_charge "🔋 SOC Percentage"
-        float voltage "⚡ Volts"
-        float current "🌊 Amperes"
-        float temperature "🌡️ Celsius"
-        int cycle_count "🔄 Charge Cycles"
-        float capacity_fade "📉 Degradation %"
-        float internal_resistance "⚡ Ohms"
-        datetime measurement_timestamp "⏰ Measurement Time"
-        string data_source "📊 Data Origin"
-        datetime created_at "📅 Creation Date"
+        int id PK
+        int vehicle_id FK
+        float state_of_health
+        float state_of_charge
+        float voltage
+        float current
+        float temperature
+        int cycle_count
+        float capacity_fade
+        float internal_resistance
+        datetime measurement_timestamp
+        string data_source
+        datetime created_at
     }
     
     ML_MODELS {
-        int id PK "🔑 Primary Key"
-        int user_id FK "👤 Creator Reference"
-        int vehicle_id FK "🚗 Target Vehicle"
-        string name "🤖 Model Name"
-        string model_type "🧠 Algorithm Type"
-        string description "📝 Description"
-        json parameters "⚙️ Configuration"
-        boolean is_trained "🎯 Training Status"
-        float training_score "📈 Training R²"
-        float validation_score "✅ Validation R²"
-        float test_score "🎯 Test R²"
-        string model_file_path "💾 File Location"
-        json feature_columns "📊 Input Features"
-        string target_column "🎯 Target Variable"
-        datetime created_at "📅 Creation Date"
-        datetime updated_at "🔄 Last Update"
-        datetime last_trained_at "🏋️ Last Training"
+        int id PK
+        int user_id FK
+        int vehicle_id FK
+        string name
+        string model_type
+        string description
+        json parameters
+        boolean is_trained
+        float training_score
+        float validation_score
+        float test_score
+        string model_file_path
+        json feature_columns
+        string target_column
+        datetime created_at
+        datetime updated_at
+        datetime last_trained_at
     }
     
     PREDICTIONS {
-        int id PK "🔑 Primary Key"
-        int model_id FK "🤖 Model Reference"
-        json input_data "📊 Input Features"
-        float predicted_soh "🔮 Predicted SOH"
-        json confidence_interval "📊 Uncertainty Range"
-        datetime estimated_failure_date "⚠️ Failure Date"
-        float failure_probability "🎲 Failure Risk"
-        datetime prediction_timestamp "⏰ Prediction Time"
-        string prediction_type "📋 Prediction Category"
+        int id PK
+        int model_id FK
+        json input_data
+        float predicted_soh
+        json confidence_interval
+        datetime estimated_failure_date
+        float failure_probability
+        datetime prediction_timestamp
+        string prediction_type
     }
     
-    USERS ||--o{ VEHICLES : "👤 owns 🚗"
-    USERS ||--o{ ML_MODELS : "👤 creates 🤖"
-    VEHICLES ||--o{ BATTERY_DATA : "🚗 generates 📊"
-    VEHICLES ||--o{ ML_MODELS : "🚗 trains_on 🤖"
-    ML_MODELS ||--o{ PREDICTIONS : "🤖 produces 🔮"
+    USERS ||--o{ VEHICLES : owns
+    USERS ||--o{ ML_MODELS : creates
+    VEHICLES ||--o{ BATTERY_DATA : generates
+    VEHICLES ||--o{ ML_MODELS : trains_on
+    ML_MODELS ||--o{ PREDICTIONS : produces
 ```
 
 ### Data Modeling Principles
@@ -1170,30 +1164,30 @@ erDiagram
 
 ```mermaid
 flowchart LR
-    subgraph Ingestion["📥 Data Ingestion Pipeline"]
-        RAW["📊 Raw Battery Data<br/>• CSV Files<br/>• Excel Files<br/>• API Streams"]
-        VALIDATE["✅ Data Validation<br/>• Schema Check<br/>• Range Validation<br/>• Type Conversion"]
-        CLEAN["🧹 Data Cleaning<br/>• Missing Values<br/>• Outlier Removal<br/>• Noise Reduction"]
+    subgraph "Data Ingestion"
+        RAW[Raw Battery Data]
+        VALIDATE[Data Validation]
+        CLEAN[Data Cleaning]
     end
     
-    subgraph Engineering["🔧 Feature Engineering Pipeline"]
-        EXTRACT["🎯 Feature Extraction<br/>• SOH, SOC, Voltage<br/>• Temperature, Current<br/>• Cycle Count"]
-        TRANSFORM["⚙️ Feature Transformation<br/>• Power = V × I<br/>• Temp² = T²<br/>• Log Cycles"]
-        SELECT["🎨 Feature Selection<br/>• Correlation Analysis<br/>• Importance Ranking<br/>• Dimensionality Reduction"]
+    subgraph "Feature Engineering"
+        EXTRACT[Feature Extraction]
+        TRANSFORM[Feature Transformation]
+        SELECT[Feature Selection]
     end
     
-    subgraph Training["🎓 Model Training Pipeline"]
-        SPLIT["🔀 Train/Test Split<br/>• Temporal Split<br/>• Stratified Sampling<br/>• 80/20 Ratio"]
-        TRAIN["🏋️ Model Training<br/>• Algorithm Selection<br/>• Hyperparameter Tuning<br/>• Cross Validation"]
-        VALIDATE_MODEL["📊 Model Validation<br/>• R² Score<br/>• RMSE, MAE<br/>• Confusion Matrix"]
-        PERSIST["💾 Model Persistence<br/>• Model Serialization<br/>• Version Control<br/>• Metadata Storage"]
+    subgraph "Model Training"
+        SPLIT[Train Test Split]
+        TRAIN[Model Training]
+        VALIDATE_MODEL[Model Validation]
+        PERSIST[Model Persistence]
     end
     
-    subgraph Prediction["🔮 Prediction Pipeline"]
-        LOAD["📂 Model Loading<br/>• Deserialization<br/>• Memory Optimization<br/>• Cache Management"]
-        PREDICT["🎯 Prediction Generation<br/>• Real-time Inference<br/>• Batch Processing<br/>• Uncertainty Quantification"]
-        POSTPROCESS["✨ Post Processing<br/>• Result Validation<br/>• Format Conversion<br/>• Confidence Intervals"]
-        STORE["💾 Result Storage<br/>• Database Insert<br/>• Audit Trail<br/>• Performance Metrics"]
+    subgraph "Prediction Engine"
+        LOAD[Model Loading]
+        PREDICT[Prediction Generation]
+        POSTPROCESS[Post Processing]
+        STORE[Result Storage]
     end
     
     RAW --> VALIDATE
@@ -1210,64 +1204,34 @@ flowchart LR
     PREDICT --> POSTPROCESS
     POSTPROCESS --> STORE
     
-    style RAW fill:#e3f2fd,stroke:#0277bd,stroke-width:3px
-    style TRAIN fill:#e8f5e8,stroke:#2e7d32,stroke-width:3px
-    style PREDICT fill:#fff3e0,stroke:#f57c00,stroke-width:3px
-    style VALIDATE fill:#f3e5f5,stroke:#7b1fa2,stroke-width:3px
-    style STORE fill:#ffebee,stroke:#c62828,stroke-width:3px
+    classDef ingestion fill:#e3f2fd
+    classDef training fill:#e8f5e8
+    classDef prediction fill:#fff3e0
+    classDef validation fill:#f3e5f5
+    
+    class RAW,VALIDATE,CLEAN ingestion
+    class TRAIN,VALIDATE_MODEL training
+    class PREDICT,POSTPROCESS prediction
+    class SPLIT,PERSIST validation
 ```
 
 ### Algorithm Selection Framework
 
 #### Model Categories and Use Cases
 
-```mermaid
-mindmap
-  root((🧠 ML Algorithms<br/>Battery Health Prediction))
-    🔬 Classical Models
-      📊 Linear Regression
-        ⚡ Simple trends
-        🚀 Fast training
-        📈 Interpretable results
-        🎯 Baseline model
-      📈 Polynomial Regression
-        🌊 Non-linear patterns
-        📐 Curve fitting
-        ⚖️ Medium complexity
-        🔄 Feature expansion
-      🌳 Random Forest
-        🛡️ Robust to noise
-        🔍 Feature importance
-        🏗️ Ensemble method
-        📊 Overfitting resistance
-    🚀 Advanced Models
-      🎯 Support Vector Machine
-        🧩 Complex boundaries
-        🔧 Kernel methods
-        📏 High dimensional data
-        ⚡ Memory efficient
-      🕸️ Neural Networks MLP
-        🌊 Non-linear approximation
-        🔍 Hidden patterns
-        🎯 Universal approximators
-        🔄 Backpropagation
-    ⏰ Time Series Models
-      🧠 LSTM Networks
-        💾 Long-term dependencies
-        📊 Sequential patterns
-        🔄 Memory mechanisms
-        🎯 Gradient flow control
-      ⚡ GRU Networks
-        🚀 Efficient training
-        📐 Simplified architecture
-        🎯 Gradient optimization
-        ⚖️ Parameter efficiency
-      🔻 Perceptron
-        📊 Baseline comparison
-        🎯 Simple classification
-        📏 Linear separation
-        🚀 Fast computation
-```
+**Classical Models**:
+- **Linear Regression**: Simple trends, fast training, interpretable results
+- **Polynomial Regression**: Non-linear patterns, curve fitting, medium complexity
+- **Random Forest**: Robust to noise, feature importance, ensemble method
+
+**Advanced Models**:
+- **Support Vector Machine**: Complex boundaries, kernel methods, high dimensional data
+- **Neural Networks (MLP)**: Non-linear approximation, hidden patterns, universal approximators
+
+**Time Series Models**:
+- **LSTM Networks**: Long-term dependencies, sequential patterns, memory mechanisms
+- **GRU Networks**: Efficient training, simplified architecture, gradient optimization
+- **Perceptron**: Baseline comparison, simple classification, linear separation
 
 #### Feature Engineering Pipeline
 
@@ -1318,27 +1282,27 @@ mindmap
 
 ```mermaid
 graph TB
-    subgraph Gateway["🚪 API Gateway Layer"]
-        GATEWAY["🌐 API Gateway<br/>• Request Routing<br/>• Load Balancing<br/>• SSL Termination"]
-        AUTH["🔐 Authentication Middleware<br/>• JWT Validation<br/>• Token Refresh<br/>• Session Management"]
-        RATE["⚡ Rate Limiting<br/>• Request Throttling<br/>• DDoS Protection<br/>• Fair Usage Policy"]
-        LOG["📝 Request Logging<br/>• Access Logs<br/>• Performance Metrics<br/>• Error Tracking"]
+    subgraph "API Gateway Layer"
+        GATEWAY[API Gateway]
+        AUTH[Authentication Middleware]
+        RATE[Rate Limiting]
+        LOG[Request Logging]
     end
     
-    subgraph CoreServices["🏗️ Core Services"]
-        AUTH_SVC["🔑 Authentication Service<br/>• User Login/Logout<br/>• Token Generation<br/>• Password Management"]
-        USER_SVC["👤 User Management Service<br/>• Profile Management<br/>• Role Assignment<br/>• User Preferences"]
-        VEHICLE_SVC["🚗 Vehicle Management Service<br/>• Fleet Management<br/>• Vehicle Registration<br/>• Metadata Storage"]
-        DATA_SVC["📊 Battery Data Service<br/>• Data Ingestion<br/>• Validation Pipeline<br/>• Historical Storage"]
-        MODEL_SVC["🤖 ML Model Service<br/>• Training Pipeline<br/>• Model Versioning<br/>• Inference Engine"]
-        PRED_SVC["🔮 Prediction Service<br/>• Real-time Predictions<br/>• Batch Processing<br/>• Result Analysis"]
+    subgraph "Core Services"
+        AUTH_SVC[Authentication Service]
+        USER_SVC[User Management Service]
+        VEHICLE_SVC[Vehicle Management Service]
+        DATA_SVC[Battery Data Service]
+        MODEL_SVC[ML Model Service]
+        PRED_SVC[Prediction Service]
     end
     
-    subgraph Supporting["🔧 Supporting Services"]
-        FILE_SVC["📁 File Upload Service<br/>• CSV/Excel Processing<br/>• Format Validation<br/>• Storage Management"]
-        NOTIF_SVC["🔔 Notification Service<br/>• Email Alerts<br/>• Push Notifications<br/>• Event Triggers"]
-        AUDIT_SVC["📋 Audit Service<br/>• Activity Logging<br/>• Compliance Tracking<br/>• Security Events"]
-        CACHE_SVC["⚡ Caching Service<br/>• Redis Management<br/>• Cache Invalidation<br/>• Performance Optimization"]
+    subgraph "Supporting Services"
+        FILE_SVC[File Upload Service]
+        NOTIF_SVC[Notification Service]
+        AUDIT_SVC[Audit Service]
+        CACHE_SVC[Caching Service]
     end
     
     GATEWAY --> AUTH
@@ -1357,11 +1321,15 @@ graph TB
     USER_SVC --> AUDIT_SVC
     PRED_SVC --> CACHE_SVC
     
-    style AUTH_SVC fill:#ffcdd2,stroke:#c62828,stroke-width:3px
-    style MODEL_SVC fill:#c8e6c9,stroke:#2e7d32,stroke-width:3px
-    style PRED_SVC fill:#bbdefb,stroke:#1565c0,stroke-width:3px
-    style GATEWAY fill:#f3e5f5,stroke:#7b1fa2,stroke-width:3px
-    style FILE_SVC fill:#fff3e0,stroke:#e65100,stroke-width:3px
+    classDef authService fill:#ffcdd2
+    classDef modelService fill:#c8e6c9
+    classDef predictionService fill:#bbdefb
+    classDef gateway fill:#f3e5f5
+    
+    class AUTH_SVC authService
+    class MODEL_SVC modelService
+    class PRED_SVC predictionService
+    class GATEWAY gateway
 ```
 
 ### Endpoint Design Patterns
@@ -1381,51 +1349,22 @@ graph TB
 #### Authentication Flow
 ```mermaid
 sequenceDiagram
-    participant C as 🖥️ Client<br/>Web/Mobile App
-    participant G as 🚪 API Gateway<br/>NGINX Load Balancer
-    participant A as 🔐 Auth Service<br/>JWT Management
-    participant R as 🏗️ Resource Service<br/>Business Logic
-    participant D as 🐘 Database<br/>PostgreSQL
+    participant Client
+    participant Gateway
+    participant AuthService
+    participant ResourceService
+    participant Database
     
-    Note over C,D: 🔄 Authentication & Authorization Flow
-    
-    C->>+G: 1️⃣ Request with JWT Token<br/>Authorization: Bearer <token>
-    Note right of C: User sends authenticated request
-    
-    G->>+A: 2️⃣ Validate Token<br/>Extract claims & verify signature
-    Note right of G: Gateway forwards token for validation
-    
-    A->>+D: 3️⃣ Verify User & Permissions<br/>SELECT user, roles FROM users
-    Note right of A: Check user exists and is active
-    
-    D-->>-A: 4️⃣ User Info & Roles<br/>{ id, username, roles, permissions }
-    Note left of D: Return user data and authorization info
-    
-    A-->>-G: 5️⃣ Validation Result<br/>✅ Valid or ❌ Invalid
-    Note left of A: Return validation status with user context
-    
-    alt Token Valid ✅
-        G->>+R: 6️⃣ Authorized Request<br/>With user context
-        Note right of G: Forward request with user information
-        
-        R->>+D: 7️⃣ Execute Business Logic<br/>Resource-specific operations
-        Note right of R: Perform authorized operations
-        
-        D-->>-R: 8️⃣ Query Results<br/>Filtered by user permissions
-        Note left of D: Return user-scoped data
-        
-        R-->>-G: 9️⃣ Response Data<br/>JSON formatted response
-        Note left of R: Return processed business data
-        
-        G-->>-C: 🔟 Final Response<br/>HTTP 200 + Data
-        Note left of G: Send successful response to client
-    else Token Invalid ❌
-        A-->>G: ❌ Unauthorized
-        G-->>C: 🚫 HTTP 401 Unauthorized<br/>{ error: "Invalid token" }
-        Note left of G: Reject request and return error
-    end
-    
-    Note over C,D: 🔒 Security: All communications over HTTPS/TLS
+    Client->>Gateway: Request with JWT Token
+    Gateway->>AuthService: Validate Token
+    AuthService->>Database: Verify User and Permissions
+    Database-->>AuthService: User Information
+    AuthService-->>Gateway: Validation Result
+    Gateway->>ResourceService: Authorized Request
+    ResourceService->>Database: Execute Query
+    Database-->>ResourceService: Query Result
+    ResourceService-->>Gateway: Response Data
+    Gateway-->>Client: Final Response
 ```
 
 ---
@@ -1436,29 +1375,29 @@ sequenceDiagram
 
 ```mermaid
 flowchart LR
-    subgraph Sources["📊 Data Sources"]
-        CSV["📄 CSV Files<br/>• Comma separated<br/>• UTF-8 encoding<br/>• Header validation"]
-        EXCEL["📊 Excel Files<br/>• .xlsx format<br/>• Multi-sheet support<br/>• Formula extraction"]
-        API["🔌 External APIs<br/>• REST endpoints<br/>• WebSocket streams<br/>• OAuth authentication"]
-        STREAM["🌊 Real-time Streams<br/>• MQTT protocol<br/>• Apache Kafka<br/>• Message queuing"]
+    subgraph "Data Sources"
+        CSV[CSV Files]
+        EXCEL[Excel Files]
+        API[External APIs]
+        STREAM[Real-time Streams]
     end
     
-    subgraph Ingestion["🔄 Ingestion Layer"]
-        PARSER["🧩 File Parsers<br/>• pandas read_csv<br/>• openpyxl library<br/>• Error handling"]
-        VALIDATOR["✅ Schema Validators<br/>• Pydantic models<br/>• Type checking<br/>• Range validation"]
-        TRANSFORMER["⚙️ Data Transformers<br/>• Column mapping<br/>• Unit conversion<br/>• Standardization"]
+    subgraph "Ingestion Layer"
+        PARSER[File Parsers]
+        VALIDATOR[Schema Validators]
+        TRANSFORMER[Data Transformers]
     end
     
-    subgraph Processing["⚡ Processing Queue"]
-        QUEUE["📬 Message Queue<br/>• Redis pub/sub<br/>• Task priority<br/>• Dead letter queue"]
-        WORKER["👷 Background Workers<br/>• Celery workers<br/>• Distributed processing<br/>• Auto-scaling"]
-        MONITOR["👁️ Process Monitor<br/>• Task status<br/>• Progress tracking<br/>• Error alerting"]
+    subgraph "Processing Queue"
+        QUEUE[Message Queue]
+        WORKER[Background Workers]
+        MONITOR[Process Monitor]
     end
     
-    subgraph Storage["💾 Storage"]
-        STAGING["🏗️ Staging Tables<br/>• Temporary storage<br/>• Data validation<br/>• Pre-processing"]
-        PRODUCTION["🏭 Production Tables<br/>• Normalized schema<br/>• Indexed columns<br/>• Partitioned data"]
-        AUDIT["📋 Audit Logs<br/>• Change tracking<br/>• Data lineage<br/>• Compliance records"]
+    subgraph "Storage"
+        STAGING[Staging Tables]
+        PRODUCTION[Production Tables]
+        AUDIT[Audit Logs]
     end
     
     CSV --> PARSER
@@ -1477,11 +1416,15 @@ flowchart LR
     STAGING --> PRODUCTION
     WORKER --> AUDIT
     
-    style QUEUE fill:#e1f5fe,stroke:#0277bd,stroke-width:3px
-    style WORKER fill:#f3e5f5,stroke:#7b1fa2,stroke-width:3px
-    style PRODUCTION fill:#e8f5e8,stroke:#2e7d32,stroke-width:3px
-    style PARSER fill:#fff3e0,stroke:#f57c00,stroke-width:3px
-    style VALIDATOR fill:#ffebee,stroke:#c62828,stroke-width:3px
+    classDef queue fill:#e1f5fe
+    classDef worker fill:#f3e5f5
+    classDef production fill:#e8f5e8
+    classDef parser fill:#fff3e0
+    
+    class QUEUE queue
+    class WORKER worker
+    class PRODUCTION production
+    class PARSER parser
 ```
 
 ### Data Quality Framework
@@ -1512,37 +1455,37 @@ flowchart LR
 
 ```mermaid
 graph TB
-    subgraph Shell["🏠 App Shell Architecture"]
-        APP["⚛️ App Component<br/>• Root component<br/>• Provider setup<br/>• Global error boundary"]
-        ROUTER["🛣️ React Router<br/>• Route definitions<br/>• Navigation guards<br/>• Dynamic imports"]
-        LAYOUT["🖼️ Layout Component<br/>• Sidebar navigation<br/>• Header/Footer<br/>• Responsive design"]
+    subgraph "App Shell"
+        APP[App Component]
+        ROUTER[React Router]
+        LAYOUT[Layout Component]
     end
     
-    subgraph Authentication["🔐 Authentication Layer"]
-        AUTH_CONTEXT["🎭 Auth Context<br/>• User state management<br/>• Token handling<br/>• Login/Logout logic"]
-        PROTECTED["🛡️ Protected Routes<br/>• Route guards<br/>• Permission checks<br/>• Redirect logic"]
-        LOGIN["🔑 Login Component<br/>• Form validation<br/>• JWT storage<br/>• Error handling"]
+    subgraph "Authentication"
+        AUTH_CONTEXT[Auth Context]
+        PROTECTED[Protected Routes]
+        LOGIN[Login Component]
     end
     
-    subgraph Pages["📄 Core Pages"]
-        DASHBOARD["📊 Dashboard<br/>• KPI overview<br/>• Chart widgets<br/>• Real-time data"]
-        VEHICLES["🚗 Vehicle Management<br/>• CRUD operations<br/>• Fleet overview<br/>• Detail views"]
-        DATA_UPLOAD["📤 Data Upload<br/>• File processing<br/>• Progress tracking<br/>• Validation feedback"]
-        MODELS["🤖 ML Models<br/>• Training interface<br/>• Performance metrics<br/>• Model comparison"]
-        PREDICTIONS["🔮 Predictions<br/>• Forecast visualization<br/>• Threshold analysis<br/>• Export capabilities"]
+    subgraph "Core Pages"
+        DASHBOARD[Dashboard]
+        VEHICLES[Vehicle Management]
+        DATA_UPLOAD[Data Upload]
+        MODELS[ML Models]
+        PREDICTIONS[Predictions]
     end
     
-    subgraph Components["🧩 Shared Components"]
-        CHARTS["📈 Chart Components<br/>• Recharts integration<br/>• Interactive plotting<br/>• Data visualization"]
-        TABLES["📋 Data Tables<br/>• Ant Design tables<br/>• Sorting/Filtering<br/>• Pagination"]
-        FORMS["📝 Form Components<br/>• Validation logic<br/>• Field components<br/>• Error handling"]
-        MODALS["🪟 Modal Components<br/>• Overlay management<br/>• Form dialogs<br/>• Confirmation alerts"]
+    subgraph "Shared Components"
+        CHARTS[Chart Components]
+        TABLES[Data Tables]
+        FORMS[Form Components]
+        MODALS[Modal Components]
     end
     
-    subgraph Services["🔧 Services Layer"]
-        API_SERVICE["🌐 API Service<br/>• Axios configuration<br/>• Request interceptors<br/>• Error handling"]
-        ERROR_HANDLER["⚠️ Error Handler<br/>• Global error boundary<br/>• User notifications<br/>• Logging service"]
-        UTILS["🛠️ Utility Functions<br/>• Date formatting<br/>• Data transformation<br/>• Helper methods"]
+    subgraph "Services"
+        API_SERVICE[API Service]
+        ERROR_HANDLER[Error Handler]
+        UTILS[Utility Functions]
     end
     
     APP --> ROUTER
@@ -1566,11 +1509,15 @@ graph TB
     TABLES --> ERROR_HANDLER
     FORMS --> UTILS
     
-    style AUTH_CONTEXT fill:#ffcdd2,stroke:#c62828,stroke-width:3px
-    style API_SERVICE fill:#c8e6c9,stroke:#2e7d32,stroke-width:3px
-    style CHARTS fill:#bbdefb,stroke:#1565c0,stroke-width:3px
-    style DASHBOARD fill:#f3e5f5,stroke:#7b1fa2,stroke-width:3px
-    style FORMS fill:#fff3e0,stroke:#f57c00,stroke-width:3px
+    classDef authContext fill:#ffcdd2
+    classDef apiService fill:#c8e6c9
+    classDef charts fill:#bbdefb
+    classDef forms fill:#fff3e0
+    
+    class AUTH_CONTEXT authContext
+    class API_SERVICE apiService
+    class CHARTS charts
+    class FORMS forms
 ```
 
 ### State Management Strategy
@@ -1599,32 +1546,32 @@ graph TB
 
 ```mermaid
 graph TB
-    subgraph Threats["🚨 External Threat Vectors"]
-        DDOS["💥 DDoS Attacks<br/>• Volumetric attacks<br/>• Protocol attacks<br/>• Application layer"]
-        INJECTION["💉 SQL Injection<br/>• Union-based<br/>• Boolean-based<br/>• Time-based blind"]
-        XSS["🕷️ Cross-Site Scripting<br/>• Stored XSS<br/>• Reflected XSS<br/>• DOM-based XSS"]
-        CSRF["🔄 Cross-Site Request Forgery<br/>• State-changing requests<br/>• Token bypass<br/>• Same-origin bypass"]
+    subgraph "External Threats"
+        DDOS[DDoS Attacks]
+        INJECTION[SQL Injection]
+        XSS[Cross-Site Scripting]
+        CSRF[Cross-Site Request Forgery]
     end
     
-    subgraph Defense["🛡️ Security Defense Layers"]
-        WAF["🔥 Web Application Firewall<br/>• OWASP rule sets<br/>• Custom signatures<br/>• Geo-blocking"]
-        RATE_LIMIT["⏱️ Rate Limiting<br/>• Sliding window<br/>• Token bucket<br/>• Per-user limits"]
-        INPUT_VAL["✅ Input Validation<br/>• Pydantic schemas<br/>• Sanitization<br/>• Type checking"]
-        OUTPUT_ENC["🔐 Output Encoding<br/>• HTML encoding<br/>• URL encoding<br/>• JSON escaping"]
+    subgraph "Security Layers"
+        WAF[Web Application Firewall]
+        RATE_LIMIT[Rate Limiting]
+        INPUT_VAL[Input Validation]
+        OUTPUT_ENC[Output Encoding]
     end
     
-    subgraph Authentication["🔑 Authentication & Authorization"]
-        JWT["🎟️ JWT Tokens<br/>• HS256 algorithm<br/>• Expiration handling<br/>• Refresh mechanism"]
-        BCRYPT["🔒 Password Hashing<br/>• bcrypt algorithm<br/>• Salt generation<br/>• Cost factor 12"]
-        MFA["🔐 Multi-Factor Auth<br/>• TOTP support<br/>• SMS backup<br/>• Recovery codes"]
-        RBAC["👥 Role-Based Access<br/>• Hierarchical roles<br/>• Resource permissions<br/>• Policy engine"]
+    subgraph "Authentication"
+        JWT[JWT Tokens]
+        BCRYPT[Password Hashing]
+        MFA[Multi-Factor Auth]
+        RBAC[Role-Based Access]
     end
     
-    subgraph Protection["🛡️ Data Protection"]
-        ENCRYPT_TRANSIT["🔒 TLS Encryption<br/>• TLS 1.3 protocol<br/>• Perfect forward secrecy<br/>• HSTS headers"]
-        ENCRYPT_REST["💾 Database Encryption<br/>• AES-256 encryption<br/>• Field-level encryption<br/>• Key rotation"]
-        KEY_MGMT["🗝️ Key Management<br/>• HSM integration<br/>• Key derivation<br/>• Secure storage"]
-        AUDIT_LOG["📝 Audit Logging<br/>• Immutable logs<br/>• Digital signatures<br/>• SIEM integration"]
+    subgraph "Data Protection"
+        ENCRYPT_TRANSIT[TLS Encryption]
+        ENCRYPT_REST[Database Encryption]
+        KEY_MGMT[Key Management]
+        AUDIT_LOG[Audit Logging]
     end
     
     DDOS --> WAF
@@ -1642,11 +1589,15 @@ graph TB
     MFA --> KEY_MGMT
     RBAC --> AUDIT_LOG
     
-    style WAF fill:#ffcdd2,stroke:#c62828,stroke-width:4px
-    style JWT fill:#c8e6c9,stroke:#2e7d32,stroke-width:4px
-    style ENCRYPT_TRANSIT fill:#bbdefb,stroke:#1565c0,stroke-width:4px
-    style INPUT_VAL fill:#f3e5f5,stroke:#7b1fa2,stroke-width:3px
-    style AUDIT_LOG fill:#fff3e0,stroke:#f57c00,stroke-width:3px
+    classDef waf fill:#ffcdd2
+    classDef jwt fill:#c8e6c9
+    classDef encrypt fill:#bbdefb
+    classDef validation fill:#f3e5f5
+    
+    class WAF waf
+    class JWT jwt
+    class ENCRYPT_TRANSIT encrypt
+    class INPUT_VAL validation
 ```
 
 ### Authentication Flow
@@ -1684,30 +1635,30 @@ graph TB
 
 ```mermaid
 graph TB
-    subgraph Development["🛠️ Development Environment"]
-        DEV_FE["⚛️ Frontend Container<br/>• Hot reload enabled<br/>• Source maps<br/>• Dev server on :3000"]
-        DEV_BE["🚀 Backend Container<br/>• Auto-restart on changes<br/>• Debug mode enabled<br/>• API server on :8000"]
-        DEV_DB["🐘 Database Container<br/>• PostgreSQL 15<br/>• Development data<br/>• Exposed port :5432"]
+    subgraph "Development"
+        DEV_FE[Frontend Container]
+        DEV_BE[Backend Container]
+        DEV_DB[Database Container]
     end
     
-    subgraph Testing["🧪 Testing Pipeline"]
-        TEST_FE["🎯 Frontend Tests<br/>• Jest unit tests<br/>• React Testing Library<br/>• Cypress E2E tests"]
-        TEST_BE["✅ Backend Tests<br/>• PyTest framework<br/>• Coverage reporting<br/>• Integration tests"]
-        TEST_INT["🔗 Integration Tests<br/>• API contract testing<br/>• Database migrations<br/>• End-to-end workflows"]
+    subgraph "Testing"
+        TEST_FE[Frontend Tests]
+        TEST_BE[Backend Tests]
+        TEST_INT[Integration Tests]
     end
     
-    subgraph Production["🏭 Production Environment"]
-        PROD_LB["⚖️ Load Balancer<br/>• NGINX proxy<br/>• SSL termination<br/>• Health checks"]
-        PROD_FE["🌐 Frontend Instances<br/>• Static file serving<br/>• CDN integration<br/>• Gzip compression"]
-        PROD_BE["⚡ Backend Instances<br/>• Gunicorn WSGI<br/>• Auto-scaling<br/>• Process monitoring"]
-        PROD_DB["🗄️ Database Cluster<br/>• Master-slave replication<br/>• Automated backups<br/>• Connection pooling"]
-        PROD_CACHE["🚀 Redis Cluster<br/>• Session storage<br/>• Query caching<br/>• Pub/sub messaging"]
+    subgraph "Production"
+        PROD_LB[Load Balancer]
+        PROD_FE[Frontend Instances]
+        PROD_BE[Backend Instances]
+        PROD_DB[Database Cluster]
+        PROD_CACHE[Redis Cluster]
     end
     
-    subgraph Monitoring["📊 Monitoring & Observability"]
-        METRICS["📈 Metrics Collection<br/>• Prometheus scraping<br/>• Custom metrics<br/>• Business KPIs"]
-        LOGS["📝 Log Aggregation<br/>• Centralized logging<br/>• Log rotation<br/>• Search capabilities"]
-        ALERTS["🚨 Alert Manager<br/>• PagerDuty integration<br/>• Escalation policies<br/>• Incident response"]
+    subgraph "Monitoring"
+        METRICS[Metrics Collection]
+        LOGS[Log Aggregation]
+        ALERTS[Alert Manager]
     end
     
     DEV_FE --> TEST_FE
@@ -1727,11 +1678,15 @@ graph TB
     PROD_BE --> LOGS
     PROD_DB --> ALERTS
     
-    style DEV_FE fill:#e3f2fd,stroke:#0277bd,stroke-width:3px
-    style PROD_FE fill:#e8f5e8,stroke:#2e7d32,stroke-width:3px
-    style METRICS fill:#fff3e0,stroke:#f57c00,stroke-width:3px
-    style PROD_LB fill:#f3e5f5,stroke:#7b1fa2,stroke-width:3px
-    style TEST_FE fill:#ffebee,stroke:#c62828,stroke-width:3px
+    classDef development fill:#e3f2fd
+    classDef production fill:#e8f5e8
+    classDef monitoring fill:#fff3e0
+    classDef testing fill:#ffebee
+    
+    class DEV_FE,DEV_BE,DEV_DB development
+    class PROD_FE,PROD_BE,PROD_DB production
+    class METRICS,LOGS,ALERTS monitoring
+    class TEST_FE,TEST_BE,TEST_INT testing
 ```
 
 ### CI/CD Pipeline
@@ -1769,31 +1724,31 @@ graph TB
 
 #### Caching Layers
 ```mermaid
-flowchart LR
-    CLIENT["🖥️ Client Request<br/>• User interaction<br/>• API call<br/>• Resource request"]
-    
-    CDN["🌐 CDN Cache<br/>• Global edge locations<br/>• Static asset caching<br/>• Geographic distribution<br/>• 99.9% cache hit ratio"]
-    
-    APP["⚡ Application Cache<br/>• Redis in-memory storage<br/>• Query result caching<br/>• Session management<br/>• TTL-based expiration"]
-    
-    DB_CACHE["💾 Database Cache<br/>• PostgreSQL buffer pool<br/>• Query plan caching<br/>• Connection pooling<br/>• Prepared statements"]
-    
-    DATABASE["🐘 Production Database<br/>• Master-slave replication<br/>• Read replicas<br/>• Automated partitioning<br/>• Index optimization"]
+graph LR
+    CLIENT[Client Request]
+    CDN[CDN Cache]
+    APP[Application Cache]
+    DB_CACHE[Database Cache]
+    DATABASE[Database]
     
     CLIENT --> CDN
     CDN --> APP
     APP --> DB_CACHE
     DB_CACHE --> DATABASE
     
-    CDN -.->|"⚡ Cache Hit<br/>~10ms response"| CLIENT
-    APP -.->|"🚀 Memory Hit<br/>~50ms response"| CLIENT
-    DB_CACHE -.->|"💽 Buffer Hit<br/>~100ms response"| APP
+    CDN -.->|Cache Hit| CLIENT
+    APP -.->|Memory Hit| CLIENT
+    DB_CACHE -.->|Buffer Hit| APP
     
-    style CDN fill:#e3f2fd,stroke:#0277bd,stroke-width:4px
-    style APP fill:#f1f8e9,stroke:#388e3c,stroke-width:4px
-    style DB_CACHE fill:#fff3e0,stroke:#f57c00,stroke-width:4px
-    style DATABASE fill:#ffebee,stroke:#d32f2f,stroke-width:3px
-    style CLIENT fill:#f3e5f5,stroke:#7b1fa2,stroke-width:3px
+    classDef cdn fill:#e3f2fd
+    classDef app fill:#f1f8e9
+    classDef dbCache fill:#fff3e0
+    classDef database fill:#ffebee
+    
+    class CDN cdn
+    class APP app
+    class DB_CACHE dbCache
+    class DATABASE database
 ```
 
 ### Application Performance
@@ -1824,29 +1779,29 @@ flowchart LR
 
 ```mermaid
 graph TB
-    subgraph Collection["📊 Data Collection Layer"]
-        APP_METRICS["📱 Application Metrics<br/>• Response times<br/>• Error rates<br/>• Request throughput<br/>• Custom business metrics"]
-        SYS_METRICS["💻 System Metrics<br/>• CPU utilization<br/>• Memory consumption<br/>• Disk I/O operations<br/>• Network bandwidth"]
-        LOG_DATA["📝 Log Data<br/>• Application logs<br/>• Access logs<br/>• Error logs<br/>• Security events"]
-        TRACE_DATA["🔍 Trace Data<br/>• Distributed tracing<br/>• Request correlation<br/>• Performance profiling<br/>• Dependency mapping"]
+    subgraph "Data Collection"
+        APP_METRICS[Application Metrics]
+        SYS_METRICS[System Metrics]
+        LOG_DATA[Log Data]
+        TRACE_DATA[Trace Data]
     end
     
-    subgraph Processing["⚙️ Data Processing Layer"]
-        AGGREGATOR["📊 Data Aggregator<br/>• Metric aggregation<br/>• Time-series processing<br/>• Statistical calculations<br/>• Anomaly detection"]
-        PROCESSOR["🔄 Stream Processor<br/>• Real-time processing<br/>• Event correlation<br/>• Pattern recognition<br/>• Alert triggering"]
-        ENRICHER["✨ Data Enricher<br/>• Context addition<br/>• Metadata tagging<br/>• Geographic mapping<br/>• User correlation"]
+    subgraph "Processing"
+        AGGREGATOR[Data Aggregator]
+        PROCESSOR[Stream Processor]
+        ENRICHER[Data Enricher]
     end
     
-    subgraph Storage["💾 Storage Layer"]
-        TSDB["⏰ Time Series DB<br/>• InfluxDB/Prometheus<br/>• High-frequency data<br/>• Retention policies<br/>• Compression algorithms"]
-        LOG_STORE["📚 Log Storage<br/>• Elasticsearch cluster<br/>• Full-text search<br/>• Log rotation<br/>• Index optimization"]
-        TRACE_STORE["🗂️ Trace Storage<br/>• Jaeger backend<br/>• Span storage<br/>• Service maps<br/>• Performance analytics"]
+    subgraph "Storage"
+        TSDB[Time Series DB]
+        LOG_STORE[Log Storage]
+        TRACE_STORE[Trace Storage]
     end
     
-    subgraph Visualization["📊 Visualization Layer"]
-        DASHBOARD["📈 Monitoring Dashboard<br/>• Grafana interface<br/>• Real-time charts<br/>• Custom widgets<br/>• Drill-down capabilities"]
-        ALERTS["🚨 Alert System<br/>• PagerDuty integration<br/>• Escalation chains<br/>• Alert correlation<br/>• Silence management"]
-        REPORTS["📋 Automated Reports<br/>• Scheduled generation<br/>• Performance summaries<br/>• SLA compliance<br/>• Trend analysis"]
+    subgraph "Visualization"
+        DASHBOARD[Monitoring Dashboard]
+        ALERTS[Alert System]
+        REPORTS[Automated Reports]
     end
     
     APP_METRICS --> AGGREGATOR
@@ -1862,11 +1817,15 @@ graph TB
     LOG_STORE --> ALERTS
     TRACE_STORE --> REPORTS
     
-    style TSDB fill:#e3f2fd,stroke:#1976d2,stroke-width:4px
-    style DASHBOARD fill:#e8f5e8,stroke:#388e3c,stroke-width:4px
-    style ALERTS fill:#ffcdd2,stroke:#d32f2f,stroke-width:4px
-    style AGGREGATOR fill:#f3e5f5,stroke:#7b1fa2,stroke-width:3px
-    style LOG_STORE fill:#fff3e0,stroke:#f57c00,stroke-width:3px
+    classDef tsdb fill:#e3f2fd
+    classDef dashboard fill:#e8f5e8
+    classDef alerts fill:#ffcdd2
+    classDef processing fill:#f3e5f5
+    
+    class TSDB tsdb
+    class DASHBOARD dashboard
+    class ALERTS alerts
+    class AGGREGATOR,PROCESSOR,ENRICHER processing
 ```
 
 ### Key Performance Indicators
@@ -1934,5 +1893,30 @@ graph TB
 - **Concurrent Users**: 10,000+ simultaneous connections
 - **Data Throughput**: 1GB+ data processing per minute
 - **Prediction Latency**: < 50ms for individual predictions
+
+---
+
+## Troubleshooting GitHub Mermaid Issues
+
+### Common Problems and Solutions
+
+#### Problem: Diagrams not rendering in GitHub
+**Cause**: GitHub has limited Mermaid support and certain syntax elements cause parsing failures.
+
+**Solutions**:
+1. **Use basic syntax**: Avoid complex styling and emojis
+2. **Test locally**: Use Mermaid Live Editor before committing
+3. **Alternative formats**: Consider using PNG images for complex diagrams
+4. **Simplified versions**: Create GitHub-compatible simplified versions
+
+#### Problem: Styling not applied
+**Cause**: GitHub strips custom CSS and advanced styling.
+
+**Solution**: Use basic `classDef` declarations instead of inline styles.
+
+#### Problem: Large diagrams not displaying
+**Cause**: GitHub has size limits for Mermaid rendering.
+
+**Solution**: Break complex diagrams into smaller, focused diagrams.
 
 This technical wiki provides comprehensive documentation of the EV Battery Health Predictor system architecture, enabling development teams, system administrators, and technical stakeholders to understand, maintain, and extend the platform effectively.
