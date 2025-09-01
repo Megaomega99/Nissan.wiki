@@ -16,931 +16,89 @@
 </ol>
 <hr>
 <h2>System Architecture Overview</h2>
-<h3>High-Level Architecture</h3>
+<h3>High-Level System Architecture</h3>
 <pre><code class="language-mermaid">graph TB
-    subgraph "Client Layer"
-        WEB[Web Browser]
-        MOBILE[Mobile App]
-        API_CLIENT[API Clients]
+    subgraph "Client Tier"
+        A[Web Browser]
+        B[Mobile Application]
+        C[API Clients]
     end
     
-    subgraph "Load Balancer"
-        LB[NGINX Load Balancer]
+    subgraph "Load Balancing Tier"
+        D[NGINX Load Balancer]
     end
     
-    subgraph "Application Layer"
-        FRONTEND[React Frontend]
-        BACKEND[FastAPI Backend]
+    subgraph "Application Tier"
+        E[React Frontend]
+        F[FastAPI Backend]
     end
     
-    subgraph "Data Processing"
-        ML_ENGINE[ML Processing Engine]
-        DATA_VALIDATOR[Data Validation Service]
-        FEATURE_ENG[Feature Engineering]
+    subgraph "Processing Tier"
+        G[ML Engine]
+        H[Data Validator]
+        I[Feature Engineer]
     end
     
-    subgraph "Storage Layer"
-        POSTGRES[PostgreSQL]
-        REDIS[Redis Cache]
-        FILE_STORAGE[File Storage]
+    subgraph "Data Tier"
+        J[(PostgreSQL)]
+        K[(Redis Cache)]
+        L[File Storage]
     end
     
-    subgraph "External Services"
-        OBD[OBD-II Systems]
-        CAN[CAN Bus]
-        BMS[Battery Management Systems]
+    subgraph "External Systems"
+        M[OBD-II Interface]
+        N[CAN Bus Gateway]
+        O[BMS Connector]
     end
     
-    WEB --&gt; LB
-    MOBILE --&gt; LB
-    API_CLIENT --&gt; LB
+    A --&gt; D
+    B --&gt; D
+    C --&gt; D
     
-    LB --&gt; FRONTEND
-    LB --&gt; BACKEND
+    D --&gt; E
+    D --&gt; F
     
-    BACKEND --&gt; ML_ENGINE
-    BACKEND --&gt; DATA_VALIDATOR
-    BACKEND --&gt; FEATURE_ENG
+    F --&gt; G
+    F --&gt; H
+    F --&gt; I
     
-    BACKEND --&gt; POSTGRES
-    BACKEND --&gt; REDIS
-    BACKEND --&gt; FILE_STORAGE
+    F --&gt; J
+    F --&gt; K
+    F --&gt; L
     
-    BACKEND --&gt; OBD
-    BACKEND --&gt; CAN
-    BACKEND --&gt; BMS
-    
-    classDef mlEngine fill:#e1f5fe
-    classDef database fill:#f3e5f5
-    classDef cache fill:#ffebee
-    classDef backend fill:#e8f5e8
-    
-    class ML_ENGINE mlEngine
-    class POSTGRES database
-    class REDIS cache
-    class BACKEND backend
+    F --&gt; M
+    F --&gt; N
+    F --&gt; O
 </code></pre>
-<h3>Component Responsibilities</h3>
-<h4>Frontend Layer (React)</h4>
-<ul>
-<li><strong>User Interface Management</strong>: Single-page application with responsive design</li>
-<li><strong>State Management</strong>: Centralized application state using Context API</li>
-<li><strong>Data Visualization</strong>: Interactive charts and dashboards using Recharts</li>
-<li><strong>Real-time Updates</strong>: WebSocket connections for live data streaming</li>
-<li><strong>Authentication Handling</strong>: JWT token management and route protection</li>
-</ul>
-<h4>Backend Layer (FastAPI)</h4>
-<ul>
-<li><strong>API Gateway</strong>: RESTful endpoint management with automatic OpenAPI documentation</li>
-<li><strong>Business Logic</strong>: Core application logic and workflow orchestration</li>
-<li><strong>Authentication &amp; Authorization</strong>: JWT-based security with role-based access control</li>
-<li><strong>Data Validation</strong>: Pydantic models for request/response validation</li>
-<li><strong>Asynchronous Processing</strong>: Background task management using Celery</li>
-</ul>
-<h4>Data Processing Engine</h4>
-<ul>
-<li><strong>ML Model Management</strong>: Training, validation, and prediction services</li>
-<li><strong>Feature Engineering</strong>: Automated feature extraction and transformation</li>
-<li><strong>Data Preprocessing</strong>: Cleaning, normalization, and outlier detection</li>
-<li><strong>Model Versioning</strong>: MLOps pipeline for model lifecycle management</li>
-</ul>
-<hr>
-<h2>Database Design and Data Modeling</h2>
-<h3>Entity Relationship Overview</h3>
-<pre><code class="language-mermaid">erDiagram
-    USERS {
-        int id PK
-        string username UK
-        string email UK
-        string hashed_password
-        string first_name
-        string last_name
-        boolean is_active
-        datetime created_at
-        datetime updated_at
-    }
-    
-    VEHICLES {
-        int id PK
-        int user_id FK
-        string name
-        string make
-        string model
-        int year
-        float battery_capacity
-        string battery_type
-        datetime created_at
-        datetime updated_at
-    }
-    
-    BATTERY_DATA {
-        int id PK
-        int vehicle_id FK
-        float state_of_health
-        float state_of_charge
-        float voltage
-        float current
-        float temperature
-        int cycle_count
-        float capacity_fade
-        float internal_resistance
-        datetime measurement_timestamp
-        string data_source
-        datetime created_at
-    }
-    
-    ML_MODELS {
-        int id PK
-        int user_id FK
-        int vehicle_id FK
-        string name
-        string model_type
-        string description
-        json parameters
-        boolean is_trained
-        float training_score
-        float validation_score
-        float test_score
-        string model_file_path
-        json feature_columns
-        string target_column
-        datetime created_at
-        datetime updated_at
-        datetime last_trained_at
-    }
-    
-    PREDICTIONS {
-        int id PK
-        int model_id FK
-        json input_data
-        float predicted_soh
-        json confidence_interval
-        datetime estimated_failure_date
-        float failure_probability
-        datetime prediction_timestamp
-        string prediction_type
-    }
-    
-    USERS ||--o{ VEHICLES : owns
-    USERS ||--o{ ML_MODELS : creates
-    VEHICLES ||--o{ BATTERY_DATA : generates
-    VEHICLES ||--o{ ML_MODELS : trains_on
-    ML_MODELS ||--o{ PREDICTIONS : produces
-</code></pre>
-<h3>Data Modeling Principles</h3>
-<h4>Normalization Strategy</h4>
-<ul>
-<li><strong>Third Normal Form (3NF)</strong>: Eliminates transitive dependencies</li>
-<li><strong>Denormalization for Performance</strong>: Strategic redundancy in frequently accessed data</li>
-<li><strong>Composite Indexes</strong>: Multi-column indexes for complex query patterns</li>
-</ul>
-<h4>Data Integrity Constraints</h4>
-<ul>
-<li><strong>Foreign Key Relationships</strong>: Referential integrity enforcement</li>
-<li><strong>Check Constraints</strong>: Data validity rules at database level</li>
-<li><strong>Unique Constraints</strong>: Preventing duplicate entries</li>
-<li><strong>Not Null Constraints</strong>: Essential field validation</li>
-</ul>
-<h4>Partitioning Strategy</h4>
-<ul>
-<li><strong>Time-based Partitioning</strong>: Battery data partitioned by measurement timestamp</li>
-<li><strong>Hash Partitioning</strong>: User data distributed across multiple partitions</li>
-<li><strong>Range Partitioning</strong>: Vehicle data partitioned by creation date</li>
-</ul>
-<hr>
-<h2>Machine Learning Engine</h2>
-<h3>ML Pipeline Architecture</h3>
-<pre><code class="language-mermaid">flowchart LR
-    subgraph "Data Ingestion"
-        RAW[Raw Battery Data]
-        VALIDATE[Data Validation]
-        CLEAN[Data Cleaning]
-    end
-    
-    subgraph "Feature Engineering"
-        EXTRACT[Feature Extraction]
-        TRANSFORM[Feature Transformation]
-        SELECT[Feature Selection]
-    end
-    
-    subgraph "Model Training"
-        SPLIT[Train Test Split]
-        TRAIN[Model Training]
-        VALIDATE_MODEL[Model Validation]
-        PERSIST[Model Persistence]
-    end
-    
-    subgraph "Prediction Engine"
-        LOAD[Model Loading]
-        PREDICT[Prediction Generation]
-        POSTPROCESS[Post Processing]
-        STORE[Result Storage]
-    end
-    
-    RAW --&gt; VALIDATE
-    VALIDATE --&gt; CLEAN
-    CLEAN --&gt; EXTRACT
-    EXTRACT --&gt; TRANSFORM
-    TRANSFORM --&gt; SELECT
-    SELECT --&gt; SPLIT
-    SPLIT --&gt; TRAIN
-    TRAIN --&gt; VALIDATE_MODEL
-    VALIDATE_MODEL --&gt; PERSIST
-    PERSIST --&gt; LOAD
-    LOAD --&gt; PREDICT
-    PREDICT --&gt; POSTPROCESS
-    POSTPROCESS --&gt; STORE
-    
-    classDef ingestion fill:#e3f2fd
-    classDef training fill:#e8f5e8
-    classDef prediction fill:#fff3e0
-    classDef validation fill:#f3e5f5
-    
-    class RAW,VALIDATE,CLEAN ingestion
-    class TRAIN,VALIDATE_MODEL training
-    class PREDICT,POSTPROCESS prediction
-    class SPLIT,PERSIST validation
-</code></pre>
-<h3>Algorithm Selection Framework</h3>
-<h4>Model Categories and Use Cases</h4>
-<p><strong>Classical Models</strong>:</p>
-<ul>
-<li><strong>Linear Regression</strong>: Simple trends, fast training, interpretable results</li>
-<li><strong>Polynomial Regression</strong>: Non-linear patterns, curve fitting, medium complexity</li>
-<li><strong>Random Forest</strong>: Robust to noise, feature importance, ensemble method</li>
-</ul>
-<p><strong>Advanced Models</strong>:</p>
-<ul>
-<li><strong>Support Vector Machine</strong>: Complex boundaries, kernel methods, high dimensional data</li>
-<li><strong>Neural Networks (MLP)</strong>: Non-linear approximation, hidden patterns, universal approximators</li>
-</ul>
-<p><strong>Time Series Models</strong>:</p>
-<ul>
-<li><strong>LSTM Networks</strong>: Long-term dependencies, sequential patterns, memory mechanisms</li>
-<li><strong>GRU Networks</strong>: Efficient training, simplified architecture, gradient optimization</li>
-<li><strong>Perceptron</strong>: Baseline comparison, simple classification, linear separation</li>
-</ul>
-<h4>Feature Engineering Pipeline</h4>
-<p><strong>Primary Features</strong>:</p>
-<ul>
-<li>State of Health (SOH) - Target variable</li>
-<li>State of Charge (SOC) - Charge level</li>
-<li>Voltage - Electrical potential</li>
-<li>Current - Electrical flow</li>
-<li>Temperature - Thermal conditions</li>
-<li>Cycle Count - Usage intensity</li>
-</ul>
-<p><strong>Derived Features</strong>:</p>
-<ul>
-<li>Power Calculation (Voltage × Current)</li>
-<li>Temperature Squared (Thermal stress indicator)</li>
-<li>Logarithmic Cycle Count (Non-linear aging)</li>
-<li>Degradation Rate (SOH change over time)</li>
-<li>Fade per Cycle (Efficiency metric)</li>
-</ul>
-<p><strong>Statistical Features</strong>:</p>
-<ul>
-<li>Rolling averages (7, 30, 90 days)</li>
-<li>Standard deviations</li>
-<li>Trend coefficients</li>
-<li>Seasonal decomposition components</li>
-</ul>
-<h3>Model Training Strategy</h3>
-<h4>Cross-Validation Approach</h4>
-<ul>
-<li><strong>Time Series Split</strong>: Respecting temporal ordering</li>
-<li><strong>Walk-Forward Validation</strong>: Progressive model evaluation</li>
-<li><strong>Stratified Sampling</strong>: Balanced representation across SOH ranges</li>
-</ul>
-<h4>Hyperparameter Optimization</h4>
-<ul>
-<li><strong>Grid Search</strong>: Exhaustive parameter exploration</li>
-<li><strong>Random Search</strong>: Efficient parameter sampling</li>
-<li><strong>Bayesian Optimization</strong>: Intelligent parameter selection</li>
-</ul>
-<h4>Model Evaluation Metrics</h4>
-<ul>
-<li><strong>R² Score</strong>: Variance explanation capability</li>
-<li><strong>RMSE</strong>: Absolute prediction accuracy</li>
-<li><strong>MAE</strong>: Robust error measurement</li>
-<li><strong>MAPE</strong>: Percentage-based interpretability</li>
-</ul>
-<hr>
-<h2>API Design and Microservices</h2>
-<h3>RESTful API Architecture</h3>
-<pre><code class="language-mermaid">graph TB
-    subgraph "API Gateway Layer"
-        GATEWAY[API Gateway]
-        AUTH[Authentication Middleware]
-        RATE[Rate Limiting]
-        LOG[Request Logging]
-    end
-    
-    subgraph "Core Services"
-        AUTH_SVC[Authentication Service]
-        USER_SVC[User Management Service]
-        VEHICLE_SVC[Vehicle Management Service]
-        DATA_SVC[Battery Data Service]
-        MODEL_SVC[ML Model Service]
-        PRED_SVC[Prediction Service]
-    end
-    
-    subgraph "Supporting Services"
-        FILE_SVC[File Upload Service]
-        NOTIF_SVC[Notification Service]
-        AUDIT_SVC[Audit Service]
-        CACHE_SVC[Caching Service]
-    end
-    
-    GATEWAY --&gt; AUTH
-    AUTH --&gt; RATE
-    RATE --&gt; LOG
-    
-    LOG --&gt; AUTH_SVC
-    LOG --&gt; USER_SVC
-    LOG --&gt; VEHICLE_SVC
-    LOG --&gt; DATA_SVC
-    LOG --&gt; MODEL_SVC
-    LOG --&gt; PRED_SVC
-    
-    DATA_SVC --&gt; FILE_SVC
-    MODEL_SVC --&gt; NOTIF_SVC
-    USER_SVC --&gt; AUDIT_SVC
-    PRED_SVC --&gt; CACHE_SVC
-    
-    classDef authService fill:#ffcdd2
-    classDef modelService fill:#c8e6c9
-    classDef predictionService fill:#bbdefb
-    classDef gateway fill:#f3e5f5
-    
-    class AUTH_SVC authService
-    class MODEL_SVC modelService
-    class PRED_SVC predictionService
-    class GATEWAY gateway
-</code></pre>
-<h3>Endpoint Design Patterns</h3>
-<h4>Resource-Oriented Design</h4>
-<ul>
-<li><strong>Nouns for Resources</strong>: <code>/vehicles</code>, <code>/models</code>, <code>/predictions</code></li>
-<li><strong>HTTP Verbs for Actions</strong>: GET, POST, PUT, DELETE</li>
-<li><strong>Hierarchical URLs</strong>: <code>/vehicles/{id}/battery-data</code></li>
-<li><strong>Query Parameters</strong>: Filtering, pagination, sorting</li>
-</ul>
-<h4>Request/Response Standards</h4>
-<ul>
-<li><strong>JSON Content Type</strong>: Consistent data format</li>
-<li><strong>Pydantic Validation</strong>: Automatic request/response validation</li>
-<li><strong>Error Handling</strong>: Standardized error response format</li>
-<li><strong>Status Codes</strong>: Appropriate HTTP status code usage</li>
-</ul>
-<h4>Authentication Flow</h4>
-<pre><code class="language-mermaid">sequenceDiagram
-    participant Client
-    participant Gateway
-    participant AuthService
-    participant ResourceService
-    participant Database
-    
-    Client-&gt;&gt;Gateway: Request with JWT Token
-    Gateway-&gt;&gt;AuthService: Validate Token
-    AuthService-&gt;&gt;Database: Verify User and Permissions
-    Database--&gt;&gt;AuthService: User Information
-    AuthService--&gt;&gt;Gateway: Validation Result
-    Gateway-&gt;&gt;ResourceService: Authorized Request
-    ResourceService-&gt;&gt;Database: Execute Query
-    Database--&gt;&gt;ResourceService: Query Result
-    ResourceService--&gt;&gt;Gateway: Response Data
-    Gateway--&gt;&gt;Client: Final Response
-</code></pre>
-<hr>
-<h2>Data Processing Pipeline</h2>
-<h3>Data Ingestion Architecture</h3>
-<pre><code class="language-mermaid">flowchart LR
-    subgraph "Data Sources"
-        CSV[CSV Files]
-        EXCEL[Excel Files]
-        API[External APIs]
-        STREAM[Real-time Streams]
-    end
-    
-    subgraph "Ingestion Layer"
-        PARSER[File Parsers]
-        VALIDATOR[Schema Validators]
-        TRANSFORMER[Data Transformers]
-    end
-    
-    subgraph "Processing Queue"
-        QUEUE[Message Queue]
-        WORKER[Background Workers]
-        MONITOR[Process Monitor]
-    end
-    
-    subgraph "Storage"
-        STAGING[Staging Tables]
-        PRODUCTION[Production Tables]
-        AUDIT[Audit Logs]
-    end
-    
-    CSV --&gt; PARSER
-    EXCEL --&gt; PARSER
-    API --&gt; PARSER
-    STREAM --&gt; PARSER
-    
-    PARSER --&gt; VALIDATOR
-    VALIDATOR --&gt; TRANSFORMER
-    TRANSFORMER --&gt; QUEUE
-    
-    QUEUE --&gt; WORKER
-    WORKER --&gt; MONITOR
-    
-    WORKER --&gt; STAGING
-    STAGING --&gt; PRODUCTION
-    WORKER --&gt; AUDIT
-    
-    classDef queue fill:#e1f5fe
-    classDef worker fill:#f3e5f5
-    classDef production fill:#e8f5e8
-    classDef parser fill:#fff3e0
-    
-    class QUEUE queue
-    class WORKER worker
-    class PRODUCTION production
-    class PARSER parser
-</code></pre>
-<h3>Data Quality Framework</h3>
-<h4>Validation Rules</h4>
-<ul>
-<li><strong>Range Checks</strong>: SOH (0-100%), voltage limits, temperature bounds</li>
-<li><strong>Consistency Checks</strong>: Temporal ordering, logical relationships</li>
-<li><strong>Completeness Checks</strong>: Required field validation</li>
-<li><strong>Anomaly Detection</strong>: Statistical outlier identification</li>
-</ul>
-<h4>Data Cleaning Pipeline</h4>
-<ul>
-<li><strong>Missing Value Imputation</strong>: KNN imputation, median filling</li>
-<li><strong>Outlier Removal</strong>: IQR method, Z-score filtering</li>
-<li><strong>Noise Reduction</strong>: Smoothing algorithms, filtering techniques</li>
-<li><strong>Standardization</strong>: Unit conversion, format normalization</li>
-</ul>
-<h4>Data Lineage Tracking</h4>
-<ul>
-<li><strong>Source Attribution</strong>: Original data source identification</li>
-<li><strong>Transformation History</strong>: Complete processing audit trail</li>
-<li><strong>Version Control</strong>: Data version management</li>
-<li><strong>Impact Analysis</strong>: Downstream effect tracking</li>
-</ul>
-<hr>
-<h2>Frontend Architecture</h2>
-<h3>Component Architecture</h3>
-<pre><code class="language-mermaid">graph TB
-    subgraph "App Shell"
-        APP[App Component]
-        ROUTER[React Router]
-        LAYOUT[Layout Component]
-    end
-    
-    subgraph "Authentication"
-        AUTH_CONTEXT[Auth Context]
-        PROTECTED[Protected Routes]
-        LOGIN[Login Component]
-    end
-    
-    subgraph "Core Pages"
-        DASHBOARD[Dashboard]
-        VEHICLES[Vehicle Management]
-        DATA_UPLOAD[Data Upload]
-        MODELS[ML Models]
-        PREDICTIONS[Predictions]
-    end
-    
-    subgraph "Shared Components"
-        CHARTS[Chart Components]
-        TABLES[Data Tables]
-        FORMS[Form Components]
-        MODALS[Modal Components]
-    end
-    
-    subgraph "Services"
-        API_SERVICE[API Service]
-        ERROR_HANDLER[Error Handler]
-        UTILS[Utility Functions]
-    end
-    
-    APP --&gt; ROUTER
-    ROUTER --&gt; LAYOUT
-    LAYOUT --&gt; AUTH_CONTEXT
-    AUTH_CONTEXT --&gt; PROTECTED
-    PROTECTED --&gt; LOGIN
-    
-    PROTECTED --&gt; DASHBOARD
-    PROTECTED --&gt; VEHICLES
-    PROTECTED --&gt; DATA_UPLOAD
-    PROTECTED --&gt; MODELS
-    PROTECTED --&gt; PREDICTIONS
-    
-    DASHBOARD --&gt; CHARTS
-    VEHICLES --&gt; TABLES
-    DATA_UPLOAD --&gt; FORMS
-    MODELS --&gt; MODALS
-    
-    CHARTS --&gt; API_SERVICE
-    TABLES --&gt; ERROR_HANDLER
-    FORMS --&gt; UTILS
-    
-    classDef authContext fill:#ffcdd2
-    classDef apiService fill:#c8e6c9
-    classDef charts fill:#bbdefb
-    classDef forms fill:#fff3e0
-    
-    class AUTH_CONTEXT authContext
-    class API_SERVICE apiService
-    class CHARTS charts
-    class FORMS forms
-</code></pre>
-<h3>State Management Strategy</h3>
-<h4>Context API Usage</h4>
-<ul>
-<li><strong>Authentication State</strong>: User information and token management</li>
-<li><strong>Application State</strong>: Global application settings and preferences</li>
-<li><strong>Data State</strong>: Cached API responses and optimistic updates</li>
-</ul>
-<h4>Component Lifecycle Management</h4>
-<ul>
-<li><strong>Mounting</strong>: Data fetching and initialization</li>
-<li><strong>Updating</strong>: State synchronization and re-rendering optimization</li>
-<li><strong>Unmounting</strong>: Cleanup and memory management</li>
-</ul>
-<h4>Performance Optimization</h4>
-<ul>
-<li><strong>Lazy Loading</strong>: Code splitting and dynamic imports</li>
-<li><strong>Memoization</strong>: React.memo and useMemo optimization</li>
-<li><strong>Virtual Scrolling</strong>: Large dataset rendering optimization</li>
-<li><strong>Bundle Optimization</strong>: Webpack optimization strategies</li>
-</ul>
-<hr>
-<h2>Security and Authentication</h2>
-<h3>Security Architecture</h3>
-<pre><code class="language-mermaid">graph TB
-    subgraph "External Threats"
-        DDOS[DDoS Attacks]
-        INJECTION[SQL Injection]
-        XSS[Cross-Site Scripting]
-        CSRF[Cross-Site Request Forgery]
-    end
-    
-    subgraph "Security Layers"
-        WAF[Web Application Firewall]
-        RATE_LIMIT[Rate Limiting]
-        INPUT_VAL[Input Validation]
-        OUTPUT_ENC[Output Encoding]
-    end
-    
-    subgraph "Authentication"
-        JWT[JWT Tokens]
-        BCRYPT[Password Hashing]
-        MFA[Multi-Factor Auth]
-        RBAC[Role-Based Access]
-    end
-    
-    subgraph "Data Protection"
-        ENCRYPT_TRANSIT[TLS Encryption]
-        ENCRYPT_REST[Database Encryption]
-        KEY_MGMT[Key Management]
-        AUDIT_LOG[Audit Logging]
-    end
-    
-    DDOS --&gt; WAF
-    INJECTION --&gt; INPUT_VAL
-    XSS --&gt; OUTPUT_ENC
-    CSRF --&gt; RATE_LIMIT
-    
-    WAF --&gt; JWT
-    INPUT_VAL --&gt; BCRYPT
-    OUTPUT_ENC --&gt; MFA
-    RATE_LIMIT --&gt; RBAC
-    
-    JWT --&gt; ENCRYPT_TRANSIT
-    BCRYPT --&gt; ENCRYPT_REST
-    MFA --&gt; KEY_MGMT
-    RBAC --&gt; AUDIT_LOG
-    
-    classDef waf fill:#ffcdd2
-    classDef jwt fill:#c8e6c9
-    classDef encrypt fill:#bbdefb
-    classDef validation fill:#f3e5f5
-    
-    class WAF waf
-    class JWT jwt
-    class ENCRYPT_TRANSIT encrypt
-    class INPUT_VAL validation
-</code></pre>
-<h3>Authentication Flow</h3>
-<h4>JWT Token Lifecycle</h4>
-<ol>
-<li><strong>Token Generation</strong>: Upon successful login with configurable expiration</li>
-<li><strong>Token Validation</strong>: Middleware verification on each protected request</li>
-<li><strong>Token Refresh</strong>: Automatic renewal before expiration</li>
-<li><strong>Token Revocation</strong>: Logout and security breach handling</li>
-</ol>
-<h4>Authorization Patterns</h4>
-<ul>
-<li><strong>Resource-Based</strong>: User can only access their own vehicles and models</li>
-<li><strong>Operation-Based</strong>: Different permissions for read/write/admin operations</li>
-<li><strong>Hierarchical</strong>: Super-admin &gt; Admin &gt; User permission levels</li>
-</ul>
-<h3>Data Privacy Implementation</h3>
-<h4>GDPR Compliance</h4>
-<ul>
-<li><strong>Right to Access</strong>: User data export functionality</li>
-<li><strong>Right to Rectification</strong>: Data correction mechanisms</li>
-<li><strong>Right to Erasure</strong>: Complete data deletion capabilities</li>
-<li><strong>Data Portability</strong>: Standardized export formats</li>
-</ul>
-<h4>Encryption Standards</h4>
-<ul>
-<li><strong>Transport Layer</strong>: TLS 1.3 for all client-server communication</li>
-<li><strong>Storage Layer</strong>: AES-256 for sensitive data at rest</li>
-<li><strong>Key Management</strong>: Secure key rotation and distribution</li>
-<li><strong>Certificate Management</strong>: Automated SSL certificate renewal</li>
-</ul>
-<hr>
-<h2>Deployment and DevOps</h2>
-<h3>Containerization Strategy</h3>
-<pre><code class="language-mermaid">graph TB
-    subgraph "Development"
-        DEV_FE[Frontend Container]
-        DEV_BE[Backend Container]
-        DEV_DB[Database Container]
-    end
-    
-    subgraph "Testing"
-        TEST_FE[Frontend Tests]
-        TEST_BE[Backend Tests]
-        TEST_INT[Integration Tests]
-    end
-    
-    subgraph "Production"
-        PROD_LB[Load Balancer]
-        PROD_FE[Frontend Instances]
-        PROD_BE[Backend Instances]
-        PROD_DB[Database Cluster]
-        PROD_CACHE[Redis Cluster]
-    end
-    
-    subgraph "Monitoring"
-        METRICS[Metrics Collection]
-        LOGS[Log Aggregation]
-        ALERTS[Alert Manager]
-    end
-    
-    DEV_FE --&gt; TEST_FE
-    DEV_BE --&gt; TEST_BE
-    DEV_DB --&gt; TEST_INT
-    
-    TEST_FE --&gt; PROD_FE
-    TEST_BE --&gt; PROD_BE
-    TEST_INT --&gt; PROD_DB
-    
-    PROD_LB --&gt; PROD_FE
-    PROD_LB --&gt; PROD_BE
-    PROD_BE --&gt; PROD_DB
-    PROD_BE --&gt; PROD_CACHE
-    
-    PROD_FE --&gt; METRICS
-    PROD_BE --&gt; LOGS
-    PROD_DB --&gt; ALERTS
-    
-    classDef development fill:#e3f2fd
-    classDef production fill:#e8f5e8
-    classDef monitoring fill:#fff3e0
-    classDef testing fill:#ffebee
-    
-    class DEV_FE,DEV_BE,DEV_DB development
-    class PROD_FE,PROD_BE,PROD_DB production
-    class METRICS,LOGS,ALERTS monitoring
-    class TEST_FE,TEST_BE,TEST_INT testing
-</code></pre>
-<h3>CI/CD Pipeline</h3>
-<h4>Build Process</h4>
-<ol>
-<li><strong>Source Control</strong>: Git-based version management</li>
-<li><strong>Dependency Management</strong>: Automated dependency resolution</li>
-<li><strong>Code Quality</strong>: Linting, type checking, security scanning</li>
-<li><strong>Testing</strong>: Unit tests, integration tests, end-to-end tests</li>
-<li><strong>Build Optimization</strong>: Asset optimization and bundling</li>
-</ol>
-<h4>Deployment Strategy</h4>
-<ul>
-<li><strong>Blue-Green Deployment</strong>: Zero-downtime deployments</li>
-<li><strong>Rolling Updates</strong>: Gradual instance replacement</li>
-<li><strong>Canary Releases</strong>: Feature flag controlled rollouts</li>
-<li><strong>Rollback Mechanisms</strong>: Automated failure detection and reversion</li>
-</ul>
-<h4>Environment Management</h4>
-<ul>
-<li><strong>Development</strong>: Local development with hot reloading</li>
-<li><strong>Staging</strong>: Production-like environment for final testing</li>
-<li><strong>Production</strong>: High-availability multi-instance deployment</li>
-<li><strong>DR Environment</strong>: Disaster recovery with automated failover</li>
-</ul>
-<hr>
-<h2>Performance Optimization</h2>
-<h3>Database Performance</h3>
-<h4>Query Optimization</h4>
-<ul>
-<li><strong>Index Strategy</strong>: Composite indexes for complex queries</li>
-<li><strong>Query Analysis</strong>: EXPLAIN plan optimization</li>
-<li><strong>Connection Pooling</strong>: Efficient connection management</li>
-<li><strong>Read Replicas</strong>: Distributed read operations</li>
-</ul>
-<h4>Caching Layers</h4>
-<pre><code class="language-mermaid">graph LR
-    CLIENT[Client Request]
-    CDN[CDN Cache]
-    APP[Application Cache]
-    DB_CACHE[Database Cache]
-    DATABASE[Database]
-    
-    CLIENT --&gt; CDN
-    CDN --&gt; APP
-    APP --&gt; DB_CACHE
-    DB_CACHE --&gt; DATABASE
-    
-    CDN -.-&gt;|Cache Hit| CLIENT
-    APP -.-&gt;|Memory Hit| CLIENT
-    DB_CACHE -.-&gt;|Buffer Hit| APP
-    
-    classDef cdn fill:#e3f2fd
-    classDef app fill:#f1f8e9
-    classDef dbCache fill:#fff3e0
-    classDef database fill:#ffebee
-    
-    class CDN cdn
-    class APP app
-    class DB_CACHE dbCache
-    class DATABASE database
-</code></pre>
-<h3>Application Performance</h3>
-<h4>Backend Optimization</h4>
-<ul>
-<li><strong>Asynchronous Processing</strong>: Non-blocking I/O operations</li>
-<li><strong>Request Batching</strong>: Multiple operations per request</li>
-<li><strong>Response Compression</strong>: Gzip compression for large payloads</li>
-<li><strong>Memory Management</strong>: Efficient memory usage patterns</li>
-</ul>
-<h4>Frontend Optimization</h4>
-<ul>
-<li><strong>Code Splitting</strong>: Lazy loading of components</li>
-<li><strong>Tree Shaking</strong>: Unused code elimination</li>
-<li><strong>Image Optimization</strong>: WebP format and responsive images</li>
-<li><strong>Service Worker</strong>: Offline functionality and caching</li>
-</ul>
-<h4>ML Model Performance</h4>
-<ul>
-<li><strong>Model Quantization</strong>: Reduced precision for faster inference</li>
-<li><strong>Batch Prediction</strong>: Multiple predictions per request</li>
-<li><strong>Model Caching</strong>: In-memory model storage</li>
-<li><strong>Parallel Processing</strong>: Multi-threaded training and prediction</li>
-</ul>
-<hr>
-<h2>Monitoring and Observability</h2>
-<h3>Monitoring Stack</h3>
-<pre><code class="language-mermaid">graph TB
-    subgraph "Data Collection"
-        APP_METRICS[Application Metrics]
-        SYS_METRICS[System Metrics]
-        LOG_DATA[Log Data]
-        TRACE_DATA[Trace Data]
-    end
-    
-    subgraph "Processing"
-        AGGREGATOR[Data Aggregator]
-        PROCESSOR[Stream Processor]
-        ENRICHER[Data Enricher]
-    end
-    
-    subgraph "Storage"
-        TSDB[Time Series DB]
-        LOG_STORE[Log Storage]
-        TRACE_STORE[Trace Storage]
-    end
-    
-    subgraph "Visualization"
-        DASHBOARD[Monitoring Dashboard]
-        ALERTS[Alert System]
-        REPORTS[Automated Reports]
-    end
-    
-    APP_METRICS --&gt; AGGREGATOR
-    SYS_METRICS --&gt; PROCESSOR
-    LOG_DATA --&gt; ENRICHER
-    TRACE_DATA --&gt; PROCESSOR
-    
-    AGGREGATOR --&gt; TSDB
-    PROCESSOR --&gt; LOG_STORE
-    ENRICHER --&gt; TRACE_STORE
-    
-    TSDB --&gt; DASHBOARD
-    LOG_STORE --&gt; ALERTS
-    TRACE_STORE --&gt; REPORTS
-    
-    classDef tsdb fill:#e3f2fd
-    classDef dashboard fill:#e8f5e8
-    classDef alerts fill:#ffcdd2
-    classDef processing fill:#f3e5f5
-    
-    class TSDB tsdb
-    class DASHBOARD dashboard
-    class ALERTS alerts
-    class AGGREGATOR,PROCESSOR,ENRICHER processing
-</code></pre>
-<h3>Key Performance Indicators</h3>
-<h4>System Metrics</h4>
-<ul>
-<li><strong>Response Time</strong>: API endpoint latency (95th percentile)</li>
-<li><strong>Throughput</strong>: Requests per second capacity</li>
-<li><strong>Error Rate</strong>: 4xx/5xx response percentage</li>
-<li><strong>Availability</strong>: System uptime percentage</li>
-</ul>
-<h4>Business Metrics</h4>
-<ul>
-<li><strong>Model Accuracy</strong>: Prediction accuracy trends</li>
-<li><strong>User Engagement</strong>: Active user metrics</li>
-<li><strong>Data Quality</strong>: Data completeness and validity</li>
-<li><strong>Processing Efficiency</strong>: ML training and prediction times</li>
-</ul>
-<h4>Resource Utilization</h4>
-<ul>
-<li><strong>CPU Usage</strong>: Server resource consumption</li>
-<li><strong>Memory Usage</strong>: Application memory footprint</li>
-<li><strong>Storage Usage</strong>: Database growth trends</li>
-<li><strong>Network I/O</strong>: Bandwidth utilization patterns</li>
-</ul>
-<h3>Alerting Strategy</h3>
-<h4>Alert Classifications</h4>
-<ul>
-<li><strong>Critical</strong>: System down, data loss, security breaches</li>
-<li><strong>Warning</strong>: Performance degradation, high error rates</li>
-<li><strong>Info</strong>: Deployment events, configuration changes</li>
-</ul>
-<h4>Alert Routing</h4>
-<ul>
-<li><strong>On-Call Rotation</strong>: Automated escalation procedures</li>
-<li><strong>Channel Integration</strong>: Slack, email, SMS notifications</li>
-<li><strong>Incident Management</strong>: Automated ticket creation</li>
-<li><strong>Post-Mortem</strong>: Automated incident documentation</li>
-</ul>
-<hr>
-<h2>Technical Specifications Summary</h2>
-<h3>Technology Stack Overview</h3>
+<h3>Component Architecture Matrix</h3>
 
-Layer | Technology | Purpose
--- | -- | --
-Frontend | React 18, TypeScript | Modern UI development
-Backend | FastAPI, Python 3.11 | High-performance API
-Database | PostgreSQL 15 | ACID-compliant data storage
-Cache | Redis 7 | Session and data caching
-ML Framework | scikit-learn, TensorFlow | Machine learning algorithms
-Containerization | Docker, Docker Compose | Environment consistency
-Web Server | NGINX | Load balancing and SSL
-Monitoring | Prometheus, Grafana | System observability
+Tier | Component | Technology | Primary Function
+-- | -- | -- | --
+Client | Web Browser | React 18, TypeScript | User interface and interaction
+Client | Mobile App | React Native | Mobile-first battery monitoring
+Client | API Clients | HTTP/REST | Third-party integrations
+Load Balancing | NGINX | Reverse Proxy | Traffic distribution and SSL
+Application | Frontend | React, Ant Design | Dashboard and visualization
+Application | Backend | FastAPI, Python 3.11 | Business logic and API endpoints
+Processing | ML Engine | scikit-learn, TensorFlow | Model training and inference
+Processing | Data Validator | Pydantic, Pandas | Input validation and cleaning
+Processing | Feature Engineer | NumPy, Pandas | Feature transformation pipeline
+Data | PostgreSQL | RDBMS | Primary data persistence
+Data | Redis | In-memory DB | Caching and session storage
+Data | File Storage | Local/S3 | Model artifacts and uploads
 
 
-<h3>Scalability Specifications</h3>
+<h3>Scalability and Performance Targets</h3>
 <ul>
-<li><strong>Horizontal Scaling</strong>: Auto-scaling groups with load balancers</li>
-<li><strong>Database Sharding</strong>: Partitioned data across multiple instances</li>
-<li><strong>Microservice Architecture</strong>: Independent service scaling</li>
-<li><strong>CDN Integration</strong>: Global content distribution</li>
-<li><strong>Multi-Region Deployment</strong>: Geographic redundancy support</li>
+<li><strong>Horizontal Scaling</strong>: Auto-scaling 2-20 instances based on CPU/memory</li>
+<li><strong>Database Connections</strong>: 500 max concurrent connections</li>
+<li><strong>File Upload Limit</strong>: 100MB per file, 1GB per session</li>
+<li><strong>Model Training</strong>: 10 concurrent training jobs maximum</li>
+<li><strong>Data Retention</strong>: 5 years battery data, 1 year prediction history</li>
+<li><strong>Backup Strategy</strong>: Daily full backup, 15-minute WAL archiving</li>
+<li><strong>Disaster Recovery</strong>: RTO &lt; 4 hours, RPO &lt; 15 minutes</li>
 </ul>
-<h3>Performance Benchmarks</h3>
-<ul>
-<li><strong>API Response Time</strong>: &lt; 100ms for 95% of requests</li>
-<li><strong>Model Training</strong>: &lt; 10 minutes for complex models</li>
-<li><strong>Concurrent Users</strong>: 10,000+ simultaneous connections</li>
-<li><strong>Data Throughput</strong>: 1GB+ data processing per minute</li>
-<li><strong>Prediction Latency</strong>: &lt; 50ms for individual predictions</li>
-</ul>
-<hr>
-<h2>Troubleshooting GitHub Mermaid Issues</h2>
-<h3>Common Problems and Solutions</h3>
-<h4>Problem: Diagrams not rendering in GitHub</h4>
-<p><strong>Cause</strong>: GitHub has limited Mermaid support and certain syntax elements cause parsing failures.</p>
-<p><strong>Solutions</strong>:</p>
-<ol>
-<li><strong>Use basic syntax</strong>: Avoid complex styling and emojis</li>
-<li><strong>Test locally</strong>: Use Mermaid Live Editor before committing</li>
-<li><strong>Alternative formats</strong>: Consider using PNG images for complex diagrams</li>
-<li><strong>Simplified versions</strong>: Create GitHub-compatible simplified versions</li>
-</ol>
-<h4>Problem: Styling not applied</h4>
-<p><strong>Cause</strong>: GitHub strips custom CSS and advanced styling.</p>
-<p><strong>Solution</strong>: Use basic <code>classDef</code> declarations instead of inline styles.</p>
-<h4>Problem: Large diagrams not displaying</h4>
-<p><strong>Cause</strong>: GitHub has size limits for Mermaid rendering.</p>
-<p><strong>Solution</strong>: Break complex diagrams into smaller, focused diagrams.</p>
-<p>This technical wiki provides comprehensive documentation of the EV Battery Health Predictor system architecture, enabling development teams, system administrators, and technical stakeholders to understand, maintain, and extend the platform effectively.</p></body></html><!--EndFragment-->
+<p>This technical documentation provides comprehensive coverage of the EV Battery Health Predictor system architecture, designed for enterprise-scale deployment with emphasis on reliability, security, and performance optimization.</p></body></html><!--EndFragment-->
 </body>
 </html># EV Battery Health Predictor - Technical Wiki
 
@@ -961,200 +119,207 @@ Monitoring | Prometheus, Grafana | System observability
 
 ## System Architecture Overview
 
-### High-Level Architecture
+### High-Level System Architecture
 
 ```mermaid
 graph TB
-    subgraph "Client Layer"
-        WEB[Web Browser]
-        MOBILE[Mobile App]
-        API_CLIENT[API Clients]
+    subgraph "Client Tier"
+        A[Web Browser]
+        B[Mobile Application]
+        C[API Clients]
     end
     
-    subgraph "Load Balancer"
-        LB[NGINX Load Balancer]
+    subgraph "Load Balancing Tier"
+        D[NGINX Load Balancer]
     end
     
-    subgraph "Application Layer"
-        FRONTEND[React Frontend]
-        BACKEND[FastAPI Backend]
+    subgraph "Application Tier"
+        E[React Frontend]
+        F[FastAPI Backend]
     end
     
-    subgraph "Data Processing"
-        ML_ENGINE[ML Processing Engine]
-        DATA_VALIDATOR[Data Validation Service]
-        FEATURE_ENG[Feature Engineering]
+    subgraph "Processing Tier"
+        G[ML Engine]
+        H[Data Validator]
+        I[Feature Engineer]
     end
     
-    subgraph "Storage Layer"
-        POSTGRES[PostgreSQL]
-        REDIS[Redis Cache]
-        FILE_STORAGE[File Storage]
+    subgraph "Data Tier"
+        J[(PostgreSQL)]
+        K[(Redis Cache)]
+        L[File Storage]
     end
     
-    subgraph "External Services"
-        OBD[OBD-II Systems]
-        CAN[CAN Bus]
-        BMS[Battery Management Systems]
+    subgraph "External Systems"
+        M[OBD-II Interface]
+        N[CAN Bus Gateway]
+        O[BMS Connector]
     end
     
-    WEB --> LB
-    MOBILE --> LB
-    API_CLIENT --> LB
+    A --> D
+    B --> D
+    C --> D
     
-    LB --> FRONTEND
-    LB --> BACKEND
+    D --> E
+    D --> F
     
-    BACKEND --> ML_ENGINE
-    BACKEND --> DATA_VALIDATOR
-    BACKEND --> FEATURE_ENG
+    F --> G
+    F --> H
+    F --> I
     
-    BACKEND --> POSTGRES
-    BACKEND --> REDIS
-    BACKEND --> FILE_STORAGE
+    F --> J
+    F --> K
+    F --> L
     
-    BACKEND --> OBD
-    BACKEND --> CAN
-    BACKEND --> BMS
-    
-    classDef mlEngine fill:#e1f5fe
-    classDef database fill:#f3e5f5
-    classDef cache fill:#ffebee
-    classDef backend fill:#e8f5e8
-    
-    class ML_ENGINE mlEngine
-    class POSTGRES database
-    class REDIS cache
-    class BACKEND backend
+    F --> M
+    F --> N
+    F --> O
 ```
 
-### Component Responsibilities
+### Component Architecture Matrix
 
-#### Frontend Layer (React)
-- **User Interface Management**: Single-page application with responsive design
-- **State Management**: Centralized application state using Context API
-- **Data Visualization**: Interactive charts and dashboards using Recharts
-- **Real-time Updates**: WebSocket connections for live data streaming
-- **Authentication Handling**: JWT token management and route protection
-
-#### Backend Layer (FastAPI)
-- **API Gateway**: RESTful endpoint management with automatic OpenAPI documentation
-- **Business Logic**: Core application logic and workflow orchestration
-- **Authentication & Authorization**: JWT-based security with role-based access control
-- **Data Validation**: Pydantic models for request/response validation
-- **Asynchronous Processing**: Background task management using Celery
-
-#### Data Processing Engine
-- **ML Model Management**: Training, validation, and prediction services
-- **Feature Engineering**: Automated feature extraction and transformation
-- **Data Preprocessing**: Cleaning, normalization, and outlier detection
-- **Model Versioning**: MLOps pipeline for model lifecycle management
+| **Tier** | **Component** | **Technology** | **Primary Function** |
+|-----------|---------------|----------------|---------------------|
+| Client | Web Browser | React 18, TypeScript | User interface and interaction |
+| Client | Mobile App | React Native | Mobile-first battery monitoring |
+| Client | API Clients | HTTP/REST | Third-party integrations |
+| Load Balancing | NGINX | Reverse Proxy | Traffic distribution and SSL |
+| Application | Frontend | React, Ant Design | Dashboard and visualization |
+| Application | Backend | FastAPI, Python 3.11 | Business logic and API endpoints |
+| Processing | ML Engine | scikit-learn, TensorFlow | Model training and inference |
+| Processing | Data Validator | Pydantic, Pandas | Input validation and cleaning |
+| Processing | Feature Engineer | NumPy, Pandas | Feature transformation pipeline |
+| Data | PostgreSQL | RDBMS | Primary data persistence |
+| Data | Redis | In-memory DB | Caching and session storage |
+| Data | File Storage | Local/S3 | Model artifacts and uploads |
 
 ---
 
 ## Database Design and Data Modeling
 
-### Entity Relationship Overview
+### Entity Relationship Diagram
 
 ```mermaid
 erDiagram
-    USERS {
-        int id PK
-        string username UK
-        string email UK
-        string hashed_password
-        string first_name
-        string last_name
+    USER {
+        bigint user_id PK
+        varchar username UK
+        varchar email UK
+        text hashed_password
+        varchar first_name
+        varchar last_name
         boolean is_active
-        datetime created_at
-        datetime updated_at
+        timestamp created_at
+        timestamp updated_at
     }
     
-    VEHICLES {
-        int id PK
-        int user_id FK
-        string name
-        string make
-        string model
-        int year
-        float battery_capacity
-        string battery_type
-        datetime created_at
-        datetime updated_at
+    VEHICLE {
+        bigint vehicle_id PK
+        bigint user_id FK
+        varchar name
+        varchar make
+        varchar model
+        smallint year
+        decimal battery_capacity
+        varchar battery_type
+        timestamp created_at
+        timestamp updated_at
     }
     
     BATTERY_DATA {
-        int id PK
-        int vehicle_id FK
-        float state_of_health
-        float state_of_charge
-        float voltage
-        float current
-        float temperature
-        int cycle_count
-        float capacity_fade
-        float internal_resistance
-        datetime measurement_timestamp
-        string data_source
-        datetime created_at
+        bigint data_id PK
+        bigint vehicle_id FK
+        decimal state_of_health
+        decimal state_of_charge
+        decimal voltage
+        decimal current
+        decimal temperature
+        integer cycle_count
+        decimal capacity_fade
+        decimal internal_resistance
+        timestamp measurement_timestamp
+        varchar data_source
+        timestamp created_at
     }
     
-    ML_MODELS {
-        int id PK
-        int user_id FK
-        int vehicle_id FK
-        string name
-        string model_type
-        string description
-        json parameters
+    ML_MODEL {
+        bigint model_id PK
+        bigint user_id FK
+        bigint vehicle_id FK
+        varchar model_name
+        varchar model_type
+        text description
+        jsonb parameters
         boolean is_trained
-        float training_score
-        float validation_score
-        float test_score
-        string model_file_path
-        json feature_columns
-        string target_column
-        datetime created_at
-        datetime updated_at
-        datetime last_trained_at
+        decimal training_score
+        decimal validation_score
+        decimal test_score
+        varchar model_file_path
+        jsonb feature_columns
+        varchar target_column
+        timestamp created_at
+        timestamp updated_at
+        timestamp last_trained_at
     }
     
-    PREDICTIONS {
-        int id PK
-        int model_id FK
-        json input_data
-        float predicted_soh
-        json confidence_interval
-        datetime estimated_failure_date
-        float failure_probability
-        datetime prediction_timestamp
-        string prediction_type
+    PREDICTION {
+        bigint prediction_id PK
+        bigint model_id FK
+        jsonb input_data
+        decimal predicted_soh
+        jsonb confidence_interval
+        timestamp estimated_failure_date
+        decimal failure_probability
+        timestamp prediction_timestamp
+        varchar prediction_type
     }
     
-    USERS ||--o{ VEHICLES : owns
-    USERS ||--o{ ML_MODELS : creates
-    VEHICLES ||--o{ BATTERY_DATA : generates
-    VEHICLES ||--o{ ML_MODELS : trains_on
-    ML_MODELS ||--o{ PREDICTIONS : produces
+    USER ||--o{ VEHICLE : "owns"
+    USER ||--o{ ML_MODEL : "creates"
+    VEHICLE ||--o{ BATTERY_DATA : "generates"
+    VEHICLE ||--o{ ML_MODEL : "trains_on"
+    ML_MODEL ||--o{ PREDICTION : "produces"
 ```
 
-### Data Modeling Principles
+### Database Architecture Specifications
 
-#### Normalization Strategy
-- **Third Normal Form (3NF)**: Eliminates transitive dependencies
-- **Denormalization for Performance**: Strategic redundancy in frequently accessed data
-- **Composite Indexes**: Multi-column indexes for complex query patterns
+#### **Indexing Strategy**
 
-#### Data Integrity Constraints
-- **Foreign Key Relationships**: Referential integrity enforcement
-- **Check Constraints**: Data validity rules at database level
-- **Unique Constraints**: Preventing duplicate entries
-- **Not Null Constraints**: Essential field validation
+```sql
+-- Primary performance indexes
+CREATE INDEX CONCURRENTLY idx_battery_data_vehicle_timestamp 
+ON battery_data (vehicle_id, measurement_timestamp DESC);
 
-#### Partitioning Strategy
-- **Time-based Partitioning**: Battery data partitioned by measurement timestamp
-- **Hash Partitioning**: User data distributed across multiple partitions
-- **Range Partitioning**: Vehicle data partitioned by creation date
+CREATE INDEX CONCURRENTLY idx_battery_data_soh_timestamp 
+ON battery_data (state_of_health, measurement_timestamp DESC);
+
+CREATE INDEX CONCURRENTLY idx_predictions_model_timestamp 
+ON predictions (model_id, prediction_timestamp DESC);
+
+-- Composite indexes for complex queries
+CREATE INDEX CONCURRENTLY idx_ml_models_user_vehicle_trained 
+ON ml_models (user_id, vehicle_id, is_trained);
+```
+
+#### **Partitioning Strategy**
+
+- **Time-based partitioning** on `battery_data` table by `measurement_timestamp`
+- **Hash partitioning** on `predictions` table by `model_id`
+- **Range partitioning** on `users` table by `created_at` for compliance retention
+
+#### **Data Integrity Constraints**
+
+```sql
+-- Business logic constraints
+ALTER TABLE battery_data ADD CONSTRAINT check_soh_range 
+CHECK (state_of_health >= 0 AND state_of_health <= 100);
+
+ALTER TABLE battery_data ADD CONSTRAINT check_soc_range 
+CHECK (state_of_charge IS NULL OR (state_of_charge >= 0 AND state_of_charge <= 100));
+
+ALTER TABLE vehicles ADD CONSTRAINT check_year_range 
+CHECK (year IS NULL OR (year >= 1990 AND year <= EXTRACT(YEAR FROM NOW()) + 5));
+```
 
 ---
 
@@ -1163,760 +328,777 @@ erDiagram
 ### ML Pipeline Architecture
 
 ```mermaid
-flowchart LR
+graph LR
     subgraph "Data Ingestion"
-        RAW[Raw Battery Data]
-        VALIDATE[Data Validation]
-        CLEAN[Data Cleaning]
+        A[Raw Data Input]
+        B[Schema Validation]
+        C[Data Sanitization]
     end
     
     subgraph "Feature Engineering"
-        EXTRACT[Feature Extraction]
-        TRANSFORM[Feature Transformation]
-        SELECT[Feature Selection]
+        D[Feature Extraction]
+        E[Feature Transformation]
+        F[Feature Selection]
     end
     
     subgraph "Model Training"
-        SPLIT[Train Test Split]
-        TRAIN[Model Training]
-        VALIDATE_MODEL[Model Validation]
-        PERSIST[Model Persistence]
+        G[Data Splitting]
+        H[Algorithm Training]
+        I[Model Validation]
+        J[Model Persistence]
     end
     
-    subgraph "Prediction Engine"
-        LOAD[Model Loading]
-        PREDICT[Prediction Generation]
-        POSTPROCESS[Post Processing]
-        STORE[Result Storage]
+    subgraph "Inference Engine"
+        K[Model Loading]
+        L[Prediction Generation]
+        M[Result Processing]
+        N[Output Storage]
     end
     
-    RAW --> VALIDATE
-    VALIDATE --> CLEAN
-    CLEAN --> EXTRACT
-    EXTRACT --> TRANSFORM
-    TRANSFORM --> SELECT
-    SELECT --> SPLIT
-    SPLIT --> TRAIN
-    TRAIN --> VALIDATE_MODEL
-    VALIDATE_MODEL --> PERSIST
-    PERSIST --> LOAD
-    LOAD --> PREDICT
-    PREDICT --> POSTPROCESS
-    POSTPROCESS --> STORE
-    
-    classDef ingestion fill:#e3f2fd
-    classDef training fill:#e8f5e8
-    classDef prediction fill:#fff3e0
-    classDef validation fill:#f3e5f5
-    
-    class RAW,VALIDATE,CLEAN ingestion
-    class TRAIN,VALIDATE_MODEL training
-    class PREDICT,POSTPROCESS prediction
-    class SPLIT,PERSIST validation
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+    E --> F
+    F --> G
+    G --> H
+    H --> I
+    I --> J
+    J --> K
+    K --> L
+    L --> M
+    M --> N
 ```
 
-### Algorithm Selection Framework
+### Algorithm Selection Matrix
 
-#### Model Categories and Use Cases
+| **Algorithm** | **Use Case** | **Training Time** | **Inference Speed** | **Interpretability** | **Accuracy** |
+|---------------|--------------|-------------------|---------------------|---------------------|--------------|
+| Linear Regression | Baseline trends | Very Fast | Very Fast | High | Moderate |
+| Polynomial Regression | Non-linear patterns | Fast | Fast | Moderate | Good |
+| Random Forest | Robust general purpose | Moderate | Fast | Moderate | Good |
+| Support Vector Machine | Complex boundaries | Slow | Moderate | Low | Good |
+| Neural Network (MLP) | Deep patterns | Slow | Fast | Low | High |
+| LSTM Networks | Sequential dependencies | Very Slow | Moderate | Very Low | High |
+| GRU Networks | Optimized sequences | Slow | Moderate | Low | High |
 
-**Classical Models**:
-- **Linear Regression**: Simple trends, fast training, interpretable results
-- **Polynomial Regression**: Non-linear patterns, curve fitting, medium complexity
-- **Random Forest**: Robust to noise, feature importance, ensemble method
+### Feature Engineering Pipeline
 
-**Advanced Models**:
-- **Support Vector Machine**: Complex boundaries, kernel methods, high dimensional data
-- **Neural Networks (MLP)**: Non-linear approximation, hidden patterns, universal approximators
+#### **Primary Feature Set**
+```python
+PRIMARY_FEATURES = {
+    'state_of_health': 'Target variable for regression',
+    'state_of_charge': 'Current charge level (0-100%)',
+    'voltage': 'Battery terminal voltage (V)',
+    'current': 'Current flow magnitude (A)',
+    'temperature': 'Operating temperature (°C)',
+    'cycle_count': 'Cumulative charge/discharge cycles'
+}
+```
 
-**Time Series Models**:
-- **LSTM Networks**: Long-term dependencies, sequential patterns, memory mechanisms
-- **GRU Networks**: Efficient training, simplified architecture, gradient optimization
-- **Perceptron**: Baseline comparison, simple classification, linear separation
+#### **Derived Features**
+- **Power Metrics**: `voltage * current`, `voltage^2 / internal_resistance`
+- **Thermal Features**: `temperature^2`, `temperature - ambient_baseline`
+- **Aging Indicators**: `log(cycle_count + 1)`, `capacity_fade / cycle_count`
+- **Temporal Features**: `days_since_first_measurement`, `seasonal_component`
 
-#### Feature Engineering Pipeline
-
-**Primary Features**:
-- State of Health (SOH) - Target variable
-- State of Charge (SOC) - Charge level
-- Voltage - Electrical potential
-- Current - Electrical flow
-- Temperature - Thermal conditions
-- Cycle Count - Usage intensity
-
-**Derived Features**:
-- Power Calculation (Voltage × Current)
-- Temperature Squared (Thermal stress indicator)
-- Logarithmic Cycle Count (Non-linear aging)
-- Degradation Rate (SOH change over time)
-- Fade per Cycle (Efficiency metric)
-
-**Statistical Features**:
-- Rolling averages (7, 30, 90 days)
-- Standard deviations
-- Trend coefficients
-- Seasonal decomposition components
-
-### Model Training Strategy
-
-#### Cross-Validation Approach
-- **Time Series Split**: Respecting temporal ordering
-- **Walk-Forward Validation**: Progressive model evaluation
-- **Stratified Sampling**: Balanced representation across SOH ranges
-
-#### Hyperparameter Optimization
-- **Grid Search**: Exhaustive parameter exploration
-- **Random Search**: Efficient parameter sampling
-- **Bayesian Optimization**: Intelligent parameter selection
-
-#### Model Evaluation Metrics
-- **R² Score**: Variance explanation capability
-- **RMSE**: Absolute prediction accuracy
-- **MAE**: Robust error measurement
-- **MAPE**: Percentage-based interpretability
+#### **Statistical Aggregations**
+- **Rolling Windows**: 7-day, 30-day, 90-day moving averages
+- **Variance Metrics**: Standard deviation over time windows
+- **Trend Analysis**: Linear regression coefficients over periods
+- **Anomaly Scores**: Z-scores and isolation forest outputs
 
 ---
 
 ## API Design and Microservices
 
-### RESTful API Architecture
+### Service Architecture
 
 ```mermaid
 graph TB
-    subgraph "API Gateway Layer"
-        GATEWAY[API Gateway]
-        AUTH[Authentication Middleware]
-        RATE[Rate Limiting]
-        LOG[Request Logging]
+    subgraph "API Gateway"
+        A[Request Router]
+        B[Authentication Filter]
+        C[Rate Limiter]
+        D[Request Logger]
     end
     
     subgraph "Core Services"
-        AUTH_SVC[Authentication Service]
-        USER_SVC[User Management Service]
-        VEHICLE_SVC[Vehicle Management Service]
-        DATA_SVC[Battery Data Service]
-        MODEL_SVC[ML Model Service]
-        PRED_SVC[Prediction Service]
+        E[Auth Service]
+        F[User Service]
+        G[Vehicle Service]
+        H[Data Service]
+        I[Model Service]
+        J[Prediction Service]
     end
     
-    subgraph "Supporting Services"
-        FILE_SVC[File Upload Service]
-        NOTIF_SVC[Notification Service]
-        AUDIT_SVC[Audit Service]
-        CACHE_SVC[Caching Service]
+    subgraph "Support Services"
+        K[File Handler]
+        L[Notification Service]
+        M[Audit Service]
+        N[Cache Manager]
     end
     
-    GATEWAY --> AUTH
-    AUTH --> RATE
-    RATE --> LOG
+    A --> B
+    B --> C
+    C --> D
     
-    LOG --> AUTH_SVC
-    LOG --> USER_SVC
-    LOG --> VEHICLE_SVC
-    LOG --> DATA_SVC
-    LOG --> MODEL_SVC
-    LOG --> PRED_SVC
+    D --> E
+    D --> F
+    D --> G
+    D --> H
+    D --> I
+    D --> J
     
-    DATA_SVC --> FILE_SVC
-    MODEL_SVC --> NOTIF_SVC
-    USER_SVC --> AUDIT_SVC
-    PRED_SVC --> CACHE_SVC
-    
-    classDef authService fill:#ffcdd2
-    classDef modelService fill:#c8e6c9
-    classDef predictionService fill:#bbdefb
-    classDef gateway fill:#f3e5f5
-    
-    class AUTH_SVC authService
-    class MODEL_SVC modelService
-    class PRED_SVC predictionService
-    class GATEWAY gateway
+    H --> K
+    I --> L
+    F --> M
+    J --> N
 ```
 
-### Endpoint Design Patterns
+### API Endpoint Specifications
 
-#### Resource-Oriented Design
-- **Nouns for Resources**: `/vehicles`, `/models`, `/predictions`
-- **HTTP Verbs for Actions**: GET, POST, PUT, DELETE
-- **Hierarchical URLs**: `/vehicles/{id}/battery-data`
-- **Query Parameters**: Filtering, pagination, sorting
+#### **Authentication Endpoints**
+```
+POST   /api/v1/auth/register     - User registration
+POST   /api/v1/auth/login        - User authentication
+POST   /api/v1/auth/refresh      - Token refresh
+DELETE /api/v1/auth/logout       - User logout
+GET    /api/v1/auth/profile      - Current user profile
+```
 
-#### Request/Response Standards
-- **JSON Content Type**: Consistent data format
-- **Pydantic Validation**: Automatic request/response validation
-- **Error Handling**: Standardized error response format
-- **Status Codes**: Appropriate HTTP status code usage
+#### **Resource Management Endpoints**
+```
+GET    /api/v1/vehicles                    - List user vehicles
+POST   /api/v1/vehicles                    - Create new vehicle
+GET    /api/v1/vehicles/{id}               - Get vehicle details
+PUT    /api/v1/vehicles/{id}               - Update vehicle
+DELETE /api/v1/vehicles/{id}               - Delete vehicle
+GET    /api/v1/vehicles/{id}/battery-data  - Get battery data
+POST   /api/v1/vehicles/{id}/battery-data  - Add battery data
+```
 
-#### Authentication Flow
-```mermaid
-sequenceDiagram
-    participant Client
-    participant Gateway
-    participant AuthService
-    participant ResourceService
-    participant Database
-    
-    Client->>Gateway: Request with JWT Token
-    Gateway->>AuthService: Validate Token
-    AuthService->>Database: Verify User and Permissions
-    Database-->>AuthService: User Information
-    AuthService-->>Gateway: Validation Result
-    Gateway->>ResourceService: Authorized Request
-    ResourceService->>Database: Execute Query
-    Database-->>ResourceService: Query Result
-    ResourceService-->>Gateway: Response Data
-    Gateway-->>Client: Final Response
+#### **ML Model Endpoints**
+```
+GET    /api/v1/models                 - List user models
+POST   /api/v1/models                 - Create new model
+GET    /api/v1/models/{id}            - Get model details
+PUT    /api/v1/models/{id}            - Update model
+DELETE /api/v1/models/{id}            - Delete model
+POST   /api/v1/models/{id}/train      - Train model
+GET    /api/v1/models/{id}/metrics    - Get model metrics
+```
+
+#### **Prediction Endpoints**
+```
+POST   /api/v1/predictions/single           - Single prediction
+POST   /api/v1/predictions/batch            - Batch predictions
+POST   /api/v1/predictions/failure-analysis - Failure prediction
+POST   /api/v1/predictions/time-series      - Time series forecast
+GET    /api/v1/predictions/history/{id}     - Prediction history
+```
+
+### Request/Response Patterns
+
+#### **Standard Response Format**
+```json
+{
+  "success": true,
+  "data": {},
+  "message": "Operation completed successfully",
+  "timestamp": "2024-01-15T10:30:00Z",
+  "request_id": "req_abc123def456"
+}
+```
+
+#### **Error Response Format**
+```json
+{
+  "success": false,
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Invalid input parameters",
+    "details": [
+      {
+        "field": "state_of_health",
+        "message": "Must be between 0 and 100"
+      }
+    ]
+  },
+  "timestamp": "2024-01-15T10:30:00Z",
+  "request_id": "req_abc123def456"
+}
 ```
 
 ---
 
 ## Data Processing Pipeline
 
-### Data Ingestion Architecture
+### Data Flow Architecture
 
 ```mermaid
-flowchart LR
-    subgraph "Data Sources"
-        CSV[CSV Files]
-        EXCEL[Excel Files]
-        API[External APIs]
-        STREAM[Real-time Streams]
+graph LR
+    subgraph "Input Sources"
+        A[CSV Files]
+        B[Excel Workbooks]
+        C[REST APIs]
+        D[Real-time Streams]
     end
     
-    subgraph "Ingestion Layer"
-        PARSER[File Parsers]
-        VALIDATOR[Schema Validators]
-        TRANSFORMER[Data Transformers]
+    subgraph "Validation Layer"
+        E[Format Parser]
+        F[Schema Validator]
+        G[Data Transformer]
     end
     
     subgraph "Processing Queue"
-        QUEUE[Message Queue]
-        WORKER[Background Workers]
-        MONITOR[Process Monitor]
+        H[Task Queue]
+        I[Worker Processes]
+        J[Status Monitor]
     end
     
-    subgraph "Storage"
-        STAGING[Staging Tables]
-        PRODUCTION[Production Tables]
-        AUDIT[Audit Logs]
+    subgraph "Storage Layer"
+        K[Staging Area]
+        L[Production DB]
+        M[Audit Trail]
     end
     
-    CSV --> PARSER
-    EXCEL --> PARSER
-    API --> PARSER
-    STREAM --> PARSER
+    A --> E
+    B --> E
+    C --> E
+    D --> E
     
-    PARSER --> VALIDATOR
-    VALIDATOR --> TRANSFORMER
-    TRANSFORMER --> QUEUE
+    E --> F
+    F --> G
+    G --> H
     
-    QUEUE --> WORKER
-    WORKER --> MONITOR
+    H --> I
+    I --> J
     
-    WORKER --> STAGING
-    STAGING --> PRODUCTION
-    WORKER --> AUDIT
-    
-    classDef queue fill:#e1f5fe
-    classDef worker fill:#f3e5f5
-    classDef production fill:#e8f5e8
-    classDef parser fill:#fff3e0
-    
-    class QUEUE queue
-    class WORKER worker
-    class PRODUCTION production
-    class PARSER parser
+    I --> K
+    K --> L
+    I --> M
 ```
 
-### Data Quality Framework
+### Data Validation Framework
 
-#### Validation Rules
-- **Range Checks**: SOH (0-100%), voltage limits, temperature bounds
-- **Consistency Checks**: Temporal ordering, logical relationships
-- **Completeness Checks**: Required field validation
-- **Anomaly Detection**: Statistical outlier identification
+#### **Schema Validation Rules**
 
-#### Data Cleaning Pipeline
-- **Missing Value Imputation**: KNN imputation, median filling
-- **Outlier Removal**: IQR method, Z-score filtering
-- **Noise Reduction**: Smoothing algorithms, filtering techniques
-- **Standardization**: Unit conversion, format normalization
+| **Field** | **Type** | **Constraints** | **Validation Logic** |
+|-----------|----------|-----------------|---------------------|
+| `state_of_health` | Decimal(5,2) | 0.00 ≤ value ≤ 100.00 | Required, primary target |
+| `state_of_charge` | Decimal(5,2) | 0.00 ≤ value ≤ 100.00 | Optional, energy level |
+| `voltage` | Decimal(6,3) | 0.000 ≤ value ≤ 1000.000 | Optional, electrical potential |
+| `current` | Decimal(8,3) | -1000.000 ≤ value ≤ 1000.000 | Optional, signed current flow |
+| `temperature` | Decimal(5,2) | -50.00 ≤ value ≤ 100.00 | Optional, operating temperature |
+| `cycle_count` | Integer | value ≥ 0 | Optional, cumulative cycles |
 
-#### Data Lineage Tracking
-- **Source Attribution**: Original data source identification
-- **Transformation History**: Complete processing audit trail
-- **Version Control**: Data version management
-- **Impact Analysis**: Downstream effect tracking
+#### **Data Quality Metrics**
+
+- **Completeness**: Percentage of non-null values per column
+- **Validity**: Percentage of values within acceptable ranges
+- **Consistency**: Temporal sequence validation
+- **Accuracy**: Statistical outlier detection using IQR method
+- **Uniqueness**: Duplicate record identification
+
+#### **Anomaly Detection Pipeline**
+
+1. **Statistical Outliers**: Z-score > 3.0 or IQR-based detection
+2. **Temporal Anomalies**: Sudden changes exceeding 3σ from rolling mean
+3. **Physical Impossibilities**: SOH increases, negative temperatures below limits
+4. **Pattern Deviations**: Isolation Forest algorithm for multivariate outliers
 
 ---
 
 ## Frontend Architecture
 
-### Component Architecture
+### Component Hierarchy
 
 ```mermaid
 graph TB
-    subgraph "App Shell"
-        APP[App Component]
-        ROUTER[React Router]
-        LAYOUT[Layout Component]
+    subgraph "Application Shell"
+        A[App Root]
+        B[Router Provider]
+        C[Layout Manager]
     end
     
-    subgraph "Authentication"
-        AUTH_CONTEXT[Auth Context]
-        PROTECTED[Protected Routes]
-        LOGIN[Login Component]
+    subgraph "Authentication Layer"
+        D[Auth Context]
+        E[Route Guards]
+        F[Login Manager]
     end
     
-    subgraph "Core Pages"
-        DASHBOARD[Dashboard]
-        VEHICLES[Vehicle Management]
-        DATA_UPLOAD[Data Upload]
-        MODELS[ML Models]
-        PREDICTIONS[Predictions]
+    subgraph "Feature Modules"
+        G[Dashboard Module]
+        H[Vehicle Module]
+        I[Data Module]
+        J[Model Module]
+        K[Prediction Module]
     end
     
     subgraph "Shared Components"
-        CHARTS[Chart Components]
-        TABLES[Data Tables]
-        FORMS[Form Components]
-        MODALS[Modal Components]
+        L[Chart Library]
+        M[Table Components]
+        N[Form Controls]
+        O[Modal Dialogs]
     end
     
-    subgraph "Services"
-        API_SERVICE[API Service]
-        ERROR_HANDLER[Error Handler]
-        UTILS[Utility Functions]
+    subgraph "Service Layer"
+        P[API Client]
+        Q[Error Handler]
+        R[Utility Library]
     end
     
-    APP --> ROUTER
-    ROUTER --> LAYOUT
-    LAYOUT --> AUTH_CONTEXT
-    AUTH_CONTEXT --> PROTECTED
-    PROTECTED --> LOGIN
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+    E --> F
     
-    PROTECTED --> DASHBOARD
-    PROTECTED --> VEHICLES
-    PROTECTED --> DATA_UPLOAD
-    PROTECTED --> MODELS
-    PROTECTED --> PREDICTIONS
+    E --> G
+    E --> H
+    E --> I
+    E --> J
+    E --> K
     
-    DASHBOARD --> CHARTS
-    VEHICLES --> TABLES
-    DATA_UPLOAD --> FORMS
-    MODELS --> MODALS
+    G --> L
+    H --> M
+    I --> N
+    J --> O
     
-    CHARTS --> API_SERVICE
-    TABLES --> ERROR_HANDLER
-    FORMS --> UTILS
-    
-    classDef authContext fill:#ffcdd2
-    classDef apiService fill:#c8e6c9
-    classDef charts fill:#bbdefb
-    classDef forms fill:#fff3e0
-    
-    class AUTH_CONTEXT authContext
-    class API_SERVICE apiService
-    class CHARTS charts
-    class FORMS forms
+    L --> P
+    M --> Q
+    N --> R
 ```
 
-### State Management Strategy
+### State Management Architecture
 
-#### Context API Usage
-- **Authentication State**: User information and token management
-- **Application State**: Global application settings and preferences
-- **Data State**: Cached API responses and optimistic updates
+#### **Global State Structure**
+```typescript
+interface ApplicationState {
+  authentication: {
+    user: User | null;
+    token: string | null;
+    isLoading: boolean;
+    error: string | null;
+  };
+  vehicles: {
+    items: Vehicle[];
+    selected: Vehicle | null;
+    isLoading: boolean;
+    error: string | null;
+  };
+  models: {
+    items: MLModel[];
+    training: Record<string, boolean>;
+    isLoading: boolean;
+    error: string | null;
+  };
+  predictions: {
+    history: Prediction[];
+    current: Prediction | null;
+    isLoading: boolean;
+    error: string | null;
+  };
+}
+```
 
-#### Component Lifecycle Management
-- **Mounting**: Data fetching and initialization
-- **Updating**: State synchronization and re-rendering optimization
-- **Unmounting**: Cleanup and memory management
+#### **Performance Optimization Strategies**
 
-#### Performance Optimization
-- **Lazy Loading**: Code splitting and dynamic imports
-- **Memoization**: React.memo and useMemo optimization
-- **Virtual Scrolling**: Large dataset rendering optimization
-- **Bundle Optimization**: Webpack optimization strategies
+- **Code Splitting**: Dynamic imports with React.lazy()
+- **Memoization**: React.memo() for expensive components
+- **Virtual Scrolling**: react-window for large datasets
+- **Bundle Analysis**: Webpack Bundle Analyzer optimization
+- **Tree Shaking**: Dead code elimination
+- **Image Optimization**: WebP format with fallbacks
+- **Service Worker**: Caching strategy for offline functionality
 
 ---
 
 ## Security and Authentication
 
-### Security Architecture
+### Security Layer Architecture
 
 ```mermaid
 graph TB
-    subgraph "External Threats"
-        DDOS[DDoS Attacks]
-        INJECTION[SQL Injection]
-        XSS[Cross-Site Scripting]
-        CSRF[Cross-Site Request Forgery]
+    subgraph "Perimeter Defense"
+        A[Web Application Firewall]
+        B[DDoS Protection]
+        C[Rate Limiting]
     end
     
-    subgraph "Security Layers"
-        WAF[Web Application Firewall]
-        RATE_LIMIT[Rate Limiting]
-        INPUT_VAL[Input Validation]
-        OUTPUT_ENC[Output Encoding]
+    subgraph "Application Security"
+        D[Input Validation]
+        E[Output Encoding]
+        F[SQL Injection Prevention]
     end
     
     subgraph "Authentication"
-        JWT[JWT Tokens]
-        BCRYPT[Password Hashing]
-        MFA[Multi-Factor Auth]
-        RBAC[Role-Based Access]
+        G[JWT Token System]
+        H[Password Hashing]
+        I[Multi-Factor Auth]
+    end
+    
+    subgraph "Authorization"
+        J[Role-Based Access]
+        K[Resource Permissions]
+        L[API Key Management]
     end
     
     subgraph "Data Protection"
-        ENCRYPT_TRANSIT[TLS Encryption]
-        ENCRYPT_REST[Database Encryption]
-        KEY_MGMT[Key Management]
-        AUDIT_LOG[Audit Logging]
+        M[TLS Encryption]
+        N[Database Encryption]
+        O[Key Management]
     end
     
-    DDOS --> WAF
-    INJECTION --> INPUT_VAL
-    XSS --> OUTPUT_ENC
-    CSRF --> RATE_LIMIT
+    A --> D
+    B --> E
+    C --> F
     
-    WAF --> JWT
-    INPUT_VAL --> BCRYPT
-    OUTPUT_ENC --> MFA
-    RATE_LIMIT --> RBAC
+    D --> G
+    E --> H
+    F --> I
     
-    JWT --> ENCRYPT_TRANSIT
-    BCRYPT --> ENCRYPT_REST
-    MFA --> KEY_MGMT
-    RBAC --> AUDIT_LOG
+    G --> J
+    H --> K
+    I --> L
     
-    classDef waf fill:#ffcdd2
-    classDef jwt fill:#c8e6c9
-    classDef encrypt fill:#bbdefb
-    classDef validation fill:#f3e5f5
-    
-    class WAF waf
-    class JWT jwt
-    class ENCRYPT_TRANSIT encrypt
-    class INPUT_VAL validation
+    J --> M
+    K --> N
+    L --> O
 ```
 
-### Authentication Flow
+### Authentication Flow Sequence
 
-#### JWT Token Lifecycle
-1. **Token Generation**: Upon successful login with configurable expiration
-2. **Token Validation**: Middleware verification on each protected request
-3. **Token Refresh**: Automatic renewal before expiration
-4. **Token Revocation**: Logout and security breach handling
+```mermaid
+sequenceDiagram
+    participant Client
+    participant API_Gateway
+    participant Auth_Service
+    participant User_Service
+    participant Database
+    
+    Client->>API_Gateway: POST /auth/login
+    API_Gateway->>Auth_Service: Validate credentials
+    Auth_Service->>Database: Query user record
+    Database-->>Auth_Service: User data + password hash
+    Auth_Service->>Auth_Service: Verify password with bcrypt
+    
+    alt Authentication Success
+        Auth_Service->>Auth_Service: Generate JWT token
+        Auth_Service-->>API_Gateway: Return token + user info
+        API_Gateway-->>Client: 200 OK + JWT token
+    else Authentication Failure
+        Auth_Service-->>API_Gateway: Authentication failed
+        API_Gateway-->>Client: 401 Unauthorized
+    end
+    
+    Note over Client,Database: Subsequent authenticated requests
+    
+    Client->>API_Gateway: GET /vehicles (with JWT)
+    API_Gateway->>Auth_Service: Validate JWT token
+    Auth_Service-->>API_Gateway: Token valid + user context
+    API_Gateway->>User_Service: Forward request with user ID
+    User_Service->>Database: Query user's vehicles
+    Database-->>User_Service: Vehicle data
+    User_Service-->>API_Gateway: Filtered results
+    API_Gateway-->>Client: 200 OK + vehicle list
+```
 
-#### Authorization Patterns
-- **Resource-Based**: User can only access their own vehicles and models
-- **Operation-Based**: Different permissions for read/write/admin operations
-- **Hierarchical**: Super-admin > Admin > User permission levels
+### Security Implementation Specifications
 
-### Data Privacy Implementation
+#### **JWT Token Configuration**
+```python
+JWT_SETTINGS = {
+    'algorithm': 'HS256',
+    'expiration_delta': timedelta(minutes=30),
+    'refresh_delta': timedelta(days=7),
+    'issuer': 'ev-battery-predictor',
+    'audience': 'api-users'
+}
+```
 
-#### GDPR Compliance
-- **Right to Access**: User data export functionality
-- **Right to Rectification**: Data correction mechanisms
-- **Right to Erasure**: Complete data deletion capabilities
-- **Data Portability**: Standardized export formats
+#### **Password Security**
+```python
+BCRYPT_SETTINGS = {
+    'rounds': 12,  # Computational cost factor
+    'salt_size': 16,  # Random salt bytes
+    'hash_length': 60  # Output hash length
+}
+```
 
-#### Encryption Standards
-- **Transport Layer**: TLS 1.3 for all client-server communication
-- **Storage Layer**: AES-256 for sensitive data at rest
-- **Key Management**: Secure key rotation and distribution
-- **Certificate Management**: Automated SSL certificate renewal
+#### **Rate Limiting Configuration**
+```python
+RATE_LIMITS = {
+    'auth_endpoints': '5/minute',
+    'api_endpoints': '100/minute',
+    'file_uploads': '10/hour',
+    'model_training': '5/hour'
+}
+```
 
 ---
 
 ## Deployment and DevOps
 
-### Containerization Strategy
+### Container Architecture
 
 ```mermaid
 graph TB
-    subgraph "Development"
-        DEV_FE[Frontend Container]
-        DEV_BE[Backend Container]
-        DEV_DB[Database Container]
+    subgraph "Development Environment"
+        A[Frontend Container]
+        B[Backend Container]
+        C[Database Container]
+        D[Redis Container]
     end
     
-    subgraph "Testing"
-        TEST_FE[Frontend Tests]
-        TEST_BE[Backend Tests]
-        TEST_INT[Integration Tests]
+    subgraph "Testing Pipeline"
+        E[Unit Tests]
+        F[Integration Tests]
+        G[E2E Tests]
+        H[Security Scans]
     end
     
-    subgraph "Production"
-        PROD_LB[Load Balancer]
-        PROD_FE[Frontend Instances]
-        PROD_BE[Backend Instances]
-        PROD_DB[Database Cluster]
-        PROD_CACHE[Redis Cluster]
+    subgraph "Production Deployment"
+        I[Load Balancer]
+        J[Frontend Replicas]
+        K[Backend Replicas]
+        L[Database Cluster]
+        M[Redis Cluster]
     end
     
-    subgraph "Monitoring"
-        METRICS[Metrics Collection]
-        LOGS[Log Aggregation]
-        ALERTS[Alert Manager]
+    subgraph "Monitoring Stack"
+        N[Metrics Collector]
+        O[Log Aggregator]
+        P[Alert Manager]
+        Q[Dashboard]
     end
     
-    DEV_FE --> TEST_FE
-    DEV_BE --> TEST_BE
-    DEV_DB --> TEST_INT
+    A --> E
+    B --> F
+    C --> G
+    D --> H
     
-    TEST_FE --> PROD_FE
-    TEST_BE --> PROD_BE
-    TEST_INT --> PROD_DB
+    E --> J
+    F --> K
+    G --> L
+    H --> M
     
-    PROD_LB --> PROD_FE
-    PROD_LB --> PROD_BE
-    PROD_BE --> PROD_DB
-    PROD_BE --> PROD_CACHE
+    I --> J
+    I --> K
+    K --> L
+    K --> M
     
-    PROD_FE --> METRICS
-    PROD_BE --> LOGS
-    PROD_DB --> ALERTS
-    
-    classDef development fill:#e3f2fd
-    classDef production fill:#e8f5e8
-    classDef monitoring fill:#fff3e0
-    classDef testing fill:#ffebee
-    
-    class DEV_FE,DEV_BE,DEV_DB development
-    class PROD_FE,PROD_BE,PROD_DB production
-    class METRICS,LOGS,ALERTS monitoring
-    class TEST_FE,TEST_BE,TEST_INT testing
+    J --> N
+    K --> O
+    L --> P
+    M --> Q
 ```
 
-### CI/CD Pipeline
+### CI/CD Pipeline Configuration
 
-#### Build Process
-1. **Source Control**: Git-based version management
-2. **Dependency Management**: Automated dependency resolution
-3. **Code Quality**: Linting, type checking, security scanning
-4. **Testing**: Unit tests, integration tests, end-to-end tests
-5. **Build Optimization**: Asset optimization and bundling
+#### **Build Stages**
+1. **Source Analysis**: ESLint, Prettier, Type checking
+2. **Dependency Audit**: npm audit, safety check
+3. **Unit Testing**: Jest, PyTest with coverage reports
+4. **Integration Testing**: API contract testing
+5. **Security Scanning**: Bandit, OWASP dependency check
+6. **Build Artifacts**: Docker image creation
+7. **Deploy Staging**: Automated deployment to staging
+8. **E2E Testing**: Cypress automation tests
+9. **Production Deploy**: Blue-green deployment strategy
 
-#### Deployment Strategy
-- **Blue-Green Deployment**: Zero-downtime deployments
-- **Rolling Updates**: Gradual instance replacement
-- **Canary Releases**: Feature flag controlled rollouts
-- **Rollback Mechanisms**: Automated failure detection and reversion
+#### **Environment Configuration Matrix**
 
-#### Environment Management
-- **Development**: Local development with hot reloading
-- **Staging**: Production-like environment for final testing
-- **Production**: High-availability multi-instance deployment
-- **DR Environment**: Disaster recovery with automated failover
+| **Environment** | **Instances** | **Resources** | **Database** | **Monitoring** |
+|-----------------|---------------|---------------|--------------|----------------|
+| Development | 1x each service | 2 CPU, 4GB RAM | PostgreSQL 15 | Basic logging |
+| Testing | 2x backend | 4 CPU, 8GB RAM | PostgreSQL 15 + replicas | Full monitoring |
+| Staging | 3x backend | 8 CPU, 16GB RAM | PostgreSQL 15 cluster | Production-like |
+| Production | 5x backend | 16 CPU, 32GB RAM | HA PostgreSQL cluster | Full observability |
 
 ---
 
 ## Performance Optimization
 
-### Database Performance
+### Caching Strategy
 
-#### Query Optimization
-- **Index Strategy**: Composite indexes for complex queries
-- **Query Analysis**: EXPLAIN plan optimization
-- **Connection Pooling**: Efficient connection management
-- **Read Replicas**: Distributed read operations
-
-#### Caching Layers
 ```mermaid
 graph LR
-    CLIENT[Client Request]
-    CDN[CDN Cache]
-    APP[Application Cache]
-    DB_CACHE[Database Cache]
-    DATABASE[Database]
+    A[Client Request] --> B[CDN Layer]
+    B --> C[Application Cache]
+    C --> D[Database Cache]
+    D --> E[Primary Database]
     
-    CLIENT --> CDN
-    CDN --> APP
-    APP --> DB_CACHE
-    DB_CACHE --> DATABASE
+    B -.-> F[Cache Hit: ~10ms]
+    C -.-> G[Memory Hit: ~50ms]
+    D -.-> H[Buffer Hit: ~100ms]
+    E -.-> I[Disk Read: ~500ms]
     
-    CDN -.->|Cache Hit| CLIENT
-    APP -.->|Memory Hit| CLIENT
-    DB_CACHE -.->|Buffer Hit| APP
-    
-    classDef cdn fill:#e3f2fd
-    classDef app fill:#f1f8e9
-    classDef dbCache fill:#fff3e0
-    classDef database fill:#ffebee
-    
-    class CDN cdn
-    class APP app
-    class DB_CACHE dbCache
-    class DATABASE database
+    F --> A
+    G --> A
+    H --> C
+    I --> D
 ```
 
-### Application Performance
+### Database Optimization
 
-#### Backend Optimization
-- **Asynchronous Processing**: Non-blocking I/O operations
-- **Request Batching**: Multiple operations per request
-- **Response Compression**: Gzip compression for large payloads
-- **Memory Management**: Efficient memory usage patterns
+#### **Index Strategy**
+```sql
+-- Performance-critical indexes
+CREATE INDEX CONCURRENTLY idx_battery_data_vehicle_time_soh 
+ON battery_data (vehicle_id, measurement_timestamp DESC, state_of_health);
 
-#### Frontend Optimization
-- **Code Splitting**: Lazy loading of components
-- **Tree Shaking**: Unused code elimination
-- **Image Optimization**: WebP format and responsive images
-- **Service Worker**: Offline functionality and caching
+CREATE INDEX CONCURRENTLY idx_ml_models_user_trained_updated 
+ON ml_models (user_id, is_trained, updated_at DESC);
 
-#### ML Model Performance
-- **Model Quantization**: Reduced precision for faster inference
-- **Batch Prediction**: Multiple predictions per request
-- **Model Caching**: In-memory model storage
-- **Parallel Processing**: Multi-threaded training and prediction
+CREATE INDEX CONCURRENTLY idx_predictions_model_timestamp 
+ON predictions (model_id, prediction_timestamp DESC);
+```
+
+#### **Query Optimization**
+- **Prepared Statements**: Pre-compiled query plans
+- **Connection Pooling**: PgBouncer with 100 max connections
+- **Read Replicas**: 3x read replicas for analytical queries
+- **Partitioning**: Monthly partitions for time-series data
+
+#### **Application Performance Metrics**
+
+| **Metric** | **Target** | **Current** | **Monitoring** |
+|------------|------------|-------------|----------------|
+| API Response Time (p95) | < 200ms | 150ms | Prometheus |
+| Database Query Time (p95) | < 100ms | 80ms | PostgreSQL logs |
+| Model Training Time | < 10 min | 8 min | Custom metrics |
+| Prediction Latency | < 50ms | 35ms | Application metrics |
+| Memory Usage | < 80% | 65% | System metrics |
+| CPU Utilization | < 70% | 55% | System metrics |
 
 ---
 
 ## Monitoring and Observability
 
-### Monitoring Stack
+### Observability Stack
 
 ```mermaid
 graph TB
     subgraph "Data Collection"
-        APP_METRICS[Application Metrics]
-        SYS_METRICS[System Metrics]
-        LOG_DATA[Log Data]
-        TRACE_DATA[Trace Data]
+        A[Application Metrics]
+        B[System Metrics]
+        C[Business Metrics]
+        D[Log Streams]
     end
     
     subgraph "Processing"
-        AGGREGATOR[Data Aggregator]
-        PROCESSOR[Stream Processor]
-        ENRICHER[Data Enricher]
+        E[Prometheus]
+        F[Grafana]
+        G[Elasticsearch]
+        H[Kibana]
+    end
+    
+    subgraph "Alerting"
+        I[Alert Manager]
+        J[PagerDuty]
+        K[Slack Integration]
+        L[Email Notifications]
     end
     
     subgraph "Storage"
-        TSDB[Time Series DB]
-        LOG_STORE[Log Storage]
-        TRACE_STORE[Trace Storage]
+        M[Time Series DB]
+        N[Log Storage]
+        O[Metrics Archive]
     end
     
-    subgraph "Visualization"
-        DASHBOARD[Monitoring Dashboard]
-        ALERTS[Alert System]
-        REPORTS[Automated Reports]
-    end
+    A --> E
+    B --> E
+    C --> F
+    D --> G
     
-    APP_METRICS --> AGGREGATOR
-    SYS_METRICS --> PROCESSOR
-    LOG_DATA --> ENRICHER
-    TRACE_DATA --> PROCESSOR
+    E --> M
+    F --> M
+    G --> N
+    H --> N
     
-    AGGREGATOR --> TSDB
-    PROCESSOR --> LOG_STORE
-    ENRICHER --> TRACE_STORE
+    E --> I
+    I --> J
+    I --> K
+    I --> L
     
-    TSDB --> DASHBOARD
-    LOG_STORE --> ALERTS
-    TRACE_STORE --> REPORTS
-    
-    classDef tsdb fill:#e3f2fd
-    classDef dashboard fill:#e8f5e8
-    classDef alerts fill:#ffcdd2
-    classDef processing fill:#f3e5f5
-    
-    class TSDB tsdb
-    class DASHBOARD dashboard
-    class ALERTS alerts
-    class AGGREGATOR,PROCESSOR,ENRICHER processing
+    M --> O
+    N --> O
 ```
 
-### Key Performance Indicators
+### Key Performance Indicators (KPIs)
 
-#### System Metrics
-- **Response Time**: API endpoint latency (95th percentile)
-- **Throughput**: Requests per second capacity
-- **Error Rate**: 4xx/5xx response percentage
-- **Availability**: System uptime percentage
+#### **Technical Metrics**
+- **System Uptime**: 99.9% availability target
+- **Response Time**: 95th percentile < 200ms
+- **Error Rate**: < 0.1% for 4xx/5xx responses
+- **Throughput**: 1000+ requests/second capacity
 
-#### Business Metrics
-- **Model Accuracy**: Prediction accuracy trends
-- **User Engagement**: Active user metrics
-- **Data Quality**: Data completeness and validity
-- **Processing Efficiency**: ML training and prediction times
+#### **Business Metrics**
+- **Model Accuracy**: R² score > 0.85 for production models
+- **Prediction Latency**: < 100ms for single predictions
+- **Data Processing Rate**: 10,000+ records/minute
+- **User Engagement**: Daily active users, session duration
 
-#### Resource Utilization
-- **CPU Usage**: Server resource consumption
-- **Memory Usage**: Application memory footprint
-- **Storage Usage**: Database growth trends
-- **Network I/O**: Bandwidth utilization patterns
+#### **Alerting Thresholds**
 
-### Alerting Strategy
+| **Alert Level** | **Condition** | **Response Time** | **Escalation** |
+|-----------------|---------------|-------------------|----------------|
+| Critical | System down, data loss | < 5 minutes | Immediate page |
+| Warning | High error rate, slow response | < 15 minutes | Slack notification |
+| Info | Deployment, config change | Best effort | Email digest |
 
-#### Alert Classifications
-- **Critical**: System down, data loss, security breaches
-- **Warning**: Performance degradation, high error rates
-- **Info**: Deployment events, configuration changes
+### Custom Metrics Implementation
 
-#### Alert Routing
-- **On-Call Rotation**: Automated escalation procedures
-- **Channel Integration**: Slack, email, SMS notifications
-- **Incident Management**: Automated ticket creation
-- **Post-Mortem**: Automated incident documentation
+```python
+from prometheus_client import Counter, Histogram, Gauge
+
+# Business metrics
+model_training_duration = Histogram(
+    'ml_model_training_seconds',
+    'Time spent training ML models',
+    ['model_type', 'vehicle_id']
+)
+
+prediction_accuracy = Gauge(
+    'ml_model_accuracy_score',
+    'R² accuracy score for trained models',
+    ['model_id', 'model_type']
+)
+
+battery_health_predictions = Counter(
+    'battery_predictions_total',
+    'Total number of battery health predictions',
+    ['prediction_type', 'model_type']
+)
+```
 
 ---
 
 ## Technical Specifications Summary
 
-### Technology Stack Overview
+### Production Architecture Specifications
 
-| Layer | Technology | Purpose |
-|-------|------------|---------|
-| **Frontend** | React 18, TypeScript | Modern UI development |
-| **Backend** | FastAPI, Python 3.11 | High-performance API |
-| **Database** | PostgreSQL 15 | ACID-compliant data storage |
-| **Cache** | Redis 7 | Session and data caching |
-| **ML Framework** | scikit-learn, TensorFlow | Machine learning algorithms |
-| **Containerization** | Docker, Docker Compose | Environment consistency |
-| **Web Server** | NGINX | Load balancing and SSL |
-| **Monitoring** | Prometheus, Grafana | System observability |
+| **Component** | **Technology** | **Version** | **Configuration** |
+|---------------|----------------|-------------|-------------------|
+| **Frontend** | React + TypeScript | 18.2+ | SPA with code splitting |
+| **Backend** | FastAPI + Python | 3.11+ | Async WSGI with Gunicorn |
+| **Database** | PostgreSQL | 15+ | Primary + 3 read replicas |
+| **Cache** | Redis | 7+ | Cluster mode, 16GB memory |
+| **Load Balancer** | NGINX | 1.24+ | SSL termination, compression |
+| **Container** | Docker + Compose | 24+ | Multi-stage builds |
+| **Monitoring** | Prometheus + Grafana | Latest | 30-day retention |
+| **ML Framework** | scikit-learn + TF | 1.3+ / 2.15+ | GPU support optional |
 
-### Scalability Specifications
+### Scalability and Performance Targets
 
-- **Horizontal Scaling**: Auto-scaling groups with load balancers
-- **Database Sharding**: Partitioned data across multiple instances
-- **Microservice Architecture**: Independent service scaling
-- **CDN Integration**: Global content distribution
-- **Multi-Region Deployment**: Geographic redundancy support
+- **Horizontal Scaling**: Auto-scaling 2-20 instances based on CPU/memory
+- **Database Connections**: 500 max concurrent connections
+- **File Upload Limit**: 100MB per file, 1GB per session
+- **Model Training**: 10 concurrent training jobs maximum
+- **Data Retention**: 5 years battery data, 1 year prediction history
+- **Backup Strategy**: Daily full backup, 15-minute WAL archiving
+- **Disaster Recovery**: RTO < 4 hours, RPO < 15 minutes
 
-### Performance Benchmarks
-
-- **API Response Time**: < 100ms for 95% of requests
-- **Model Training**: < 10 minutes for complex models
-- **Concurrent Users**: 10,000+ simultaneous connections
-- **Data Throughput**: 1GB+ data processing per minute
-- **Prediction Latency**: < 50ms for individual predictions
-
----
-
-## Troubleshooting GitHub Mermaid Issues
-
-### Common Problems and Solutions
-
-#### Problem: Diagrams not rendering in GitHub
-**Cause**: GitHub has limited Mermaid support and certain syntax elements cause parsing failures.
-
-**Solutions**:
-1. **Use basic syntax**: Avoid complex styling and emojis
-2. **Test locally**: Use Mermaid Live Editor before committing
-3. **Alternative formats**: Consider using PNG images for complex diagrams
-4. **Simplified versions**: Create GitHub-compatible simplified versions
-
-#### Problem: Styling not applied
-**Cause**: GitHub strips custom CSS and advanced styling.
-
-**Solution**: Use basic `classDef` declarations instead of inline styles.
-
-#### Problem: Large diagrams not displaying
-**Cause**: GitHub has size limits for Mermaid rendering.
-
-**Solution**: Break complex diagrams into smaller, focused diagrams.
-
-This technical wiki provides comprehensive documentation of the EV Battery Health Predictor system architecture, enabling development teams, system administrators, and technical stakeholders to understand, maintain, and extend the platform effectively.
+This technical documentation provides comprehensive coverage of the EV Battery Health Predictor system architecture, designed for enterprise-scale deployment with emphasis on reliability, security, and performance optimization.
