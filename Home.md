@@ -1,20 +1,6 @@
 <html>
 <body>
 <!--StartFragment--><html><head></head><body><h1>EV Battery Health Predictor - Technical Wiki</h1>
-<h2>📋 Table of Contents</h2>
-<ol>
-<li><a href="https://claude.ai/chat/57bb9a9c-6fd3-4504-9fe7-03ed7702fad8#system-architecture-overview">System Architecture Overview</a></li>
-<li><a href="https://claude.ai/chat/57bb9a9c-6fd3-4504-9fe7-03ed7702fad8#database-design-and-data-modeling">Database Design and Data Modeling</a></li>
-<li><a href="https://claude.ai/chat/57bb9a9c-6fd3-4504-9fe7-03ed7702fad8#machine-learning-engine">Machine Learning Engine</a></li>
-<li><a href="https://claude.ai/chat/57bb9a9c-6fd3-4504-9fe7-03ed7702fad8#api-design-and-microservices">API Design and Microservices</a></li>
-<li><a href="https://claude.ai/chat/57bb9a9c-6fd3-4504-9fe7-03ed7702fad8#data-processing-pipeline">Data Processing Pipeline</a></li>
-<li><a href="https://claude.ai/chat/57bb9a9c-6fd3-4504-9fe7-03ed7702fad8#frontend-architecture">Frontend Architecture</a></li>
-<li><a href="https://claude.ai/chat/57bb9a9c-6fd3-4504-9fe7-03ed7702fad8#security-and-authentication">Security and Authentication</a></li>
-<li><a href="https://claude.ai/chat/57bb9a9c-6fd3-4504-9fe7-03ed7702fad8#deployment-and-devops">Deployment and DevOps</a></li>
-<li><a href="https://claude.ai/chat/57bb9a9c-6fd3-4504-9fe7-03ed7702fad8#performance-optimization">Performance Optimization</a></li>
-<li><a href="https://claude.ai/chat/57bb9a9c-6fd3-4504-9fe7-03ed7702fad8#monitoring-and-observability">Monitoring and Observability</a></li>
-</ol>
-<hr>
 <h2>System Architecture Overview</h2>
 <h3>High-Level System Architecture</h3>
 <pre><code class="language-mermaid">graph TB
